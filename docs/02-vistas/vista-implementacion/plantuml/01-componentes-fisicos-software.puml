@@ -1,0 +1,59 @@
+@startuml componentes-fisicos-software
+left to right direction
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam componentStyle uml2
+
+title Vista de Implementación - Componentes Físicos (React + Spring Boot)
+
+package "frontend-erp (React 18 + TypeScript + Vite)" {
+  component "Módulos UI\n(Compras, Inventario, Ventas, Contabilidad, RRHH, BI)" as UI_MOD
+  component "Portal de Clientes Web" as UI_PORTAL
+  component "Componentes UI Reutilizables\n(TablaPaginada, BuscadorSKU, Alertas)" as UI_SHARED
+  component "Cliente HTTP (Axios) + AuthGuard JWT" as UI_HTTP
+}
+
+package "backend-erp (Java 17+ / Spring Boot 3 - Maven)" {
+  package "Capa Servicios (controller/ & security/)" {
+    component "REST Controllers + SpringDoc OpenAPI" as API_CTRL
+    component "Spring Security + Filtro JWT / RBAC" as API_SEC
+  }
+
+  package "Capa Lógica de Negocio (service/ & core/)" {
+    component "Servicios de Dominio (8 Módulos ERP)\n+ Fronteras @Transactional" as BIZ_SVC
+    component "Core Reutilizable (7 Componentes)\n(Auth, Búsqueda/Paginación, Reportes, Auditoría,\nNotificaciones, Validación, CRUD Genérico)" as BIZ_CORE
+    component "Worker de tareas persistentes + Scheduler / ShedLock" as JOBS
+    component "Motor de Reportes PDF\n(JasperReports)" as BIZ_PDF
+  }
+
+  package "Capa Acceso a Datos - DAL (repository/)" {
+    component "Repositorios Spring Data JPA\n+ Consultas / Bloqueos (FOR UPDATE)" as DAL_REPO
+  }
+
+  package "Capa Persistencia (entity/ & migration/)" {
+    component "Entidades JPA / Hibernate (3FN)\n(ddl-auto: validate)" as ORM_ENT
+    component "Migraciones SQL (Flyway)" as FLYWAY
+  }
+}
+
+database "Supabase Cloud\n(PostgreSQL 14+ 3FN)" as PG
+cloud "API Externa\nTransportista" as EXT_TRA
+
+UI_MOD --> UI_SHARED
+UI_PORTAL --> UI_SHARED
+UI_MOD --> UI_HTTP
+UI_PORTAL --> UI_HTTP
+
+UI_HTTP ..> API_CTRL : HTTPS / JSON (REST + JWT)
+API_SEC --> API_CTRL : filtra peticiones autorizadas
+API_CTRL --> BIZ_SVC
+BIZ_SVC --> BIZ_CORE
+BIZ_SVC --> BIZ_PDF
+BIZ_SVC --> DAL_REPO
+DAL_REPO --> ORM_ENT
+DAL_REPO ..> PG : Hibernate / JDBC / HikariCP (TLS)
+FLYWAY ..> PG : DDL / Seed (V1, V2)
+BIZ_SVC --> JOBS : registra tareas en transacción
+JOBS --> DAL_REPO
+JOBS ..> EXT_TRA : cliente HTTP (fuera de transacción)
+@enduml
