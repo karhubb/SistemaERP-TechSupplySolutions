@@ -1,0 +1,109 @@
+@startuml gestion_compras
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam usecase {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+  ArrowColor #475569
+}
+skinparam actor {
+  BackgroundColor #E2E8F0
+  BorderColor #1E293B
+}
+
+title Módulo 3: Gestión de Compras
+
+actor "Gerente de\nCompras" as Compras
+actor "Encargado de\nAlmacén" as Almacen
+actor "Sistema /\nTemporizador" as Sistema <<Automático>>
+actor "Contador" as Contador
+
+rectangle "Gestión de Compras" {
+  usecase "UC-10: Generar requisición manual" as UC10
+  usecase "UC-11: Generar requisición automática" as UC11
+  usecase "UC-12: Aprobar requisición" as UC12
+  usecase "UC-13: Generar orden de compra" as UC13
+  usecase "UC-14: Consultar histórico de proveedores" as UC14
+  usecase "UC-15: Verificar y recibir bienes" as UC15
+  usecase "UC-16: Gestionar devoluciones" as UC16
+  usecase "UC-17: Registrar cuenta por pagar" as UC17
+  usecase "UC-43: Validar presupuesto" as UC43
+}
+
+Compras --> UC10
+Compras --> UC12
+Compras --> UC13
+Compras --> UC14
+Compras --> UC16
+Almacen --> UC15
+Almacen --> UC16
+Sistema --> UC11
+Contador --> UC17
+
+UC13 ..> UC12 : <<include>>
+UC13 ..> UC14 : <<include>>
+UC12 ..> UC43 : <<include>>
+UC15 ..> UC17 : <<include>>
+UC16 ..> UC15 : <<extend>>
+@enduml
+```
+
+### 4.4 Módulo 4: Gestión de Inventario
+```plantuml
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam usecase {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+  ArrowColor #475569
+}
+skinparam actor {
+  BackgroundColor #E2E8F0
+  BorderColor #1E293B
+}
+
+title Módulo 4: Gestión de Inventario
+
+actor "Encargado de\nAlmacén" as Almacen
+actor "Vendedor" as Vendedor
+actor "Gerencia" as Gerencia
+actor "Lector Códigos\nde Barras" as Scanner <<Hardware>>
+actor "Sistema" as Sistema <<Automático>>
+
+rectangle "Gestión de Inventario" {
+  usecase "UC-18: Consultar stock en tiempo real" as UC18
+  usecase "UC-19: Registrar entrada de bienes" as UC19
+  usecase "UC-20: Registrar salida de bienes" as UC20
+  usecase "UC-21: Realizar ajustes auditados" as UC21
+  usecase "UC-22: Realizar conteos cíclicos" as UC22
+  usecase "UC-23: Escanear códigos de barras" as UC23
+  usecase "UC-24: Alertas de stock bajo/obsoleto" as UC24
+  usecase "UC-25: Análisis ABC de inventario" as UC25
+  usecase "UC-26: Reporte de rotación" as UC26
+}
+
+Almacen --> UC18
+Almacen --> UC19
+Almacen --> UC20
+Almacen --> UC21
+Almacen --> UC22
+Almacen --> UC23
+Almacen --> UC24
+Almacen --> UC25
+Almacen --> UC26
+Vendedor --> UC18
+Gerencia --> UC25
+Gerencia --> UC26
+Scanner --> UC23
+Sistema --> UC24
+
+UC19 ..> UC23 : <<extend>>
+UC20 ..> UC23 : <<extend>>
+UC22 ..> UC23 : <<extend>>
+UC22 ..> UC21 : <<extend>>
+@enduml

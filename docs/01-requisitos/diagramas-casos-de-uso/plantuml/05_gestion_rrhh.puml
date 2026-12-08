@@ -1,0 +1,45 @@
+@startuml gestion_rrhh
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam usecase {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+  ArrowColor #475569
+}
+skinparam actor {
+  BackgroundColor #E2E8F0
+  BorderColor #1E293B
+}
+
+title Módulo 7: Gestión de Recursos Humanos
+
+actor "Gerente de RRHH" as RRHH
+actor "Empleado" as Empleado
+actor "Contador" as Contador
+actor "Gerencia" as Gerencia
+
+rectangle "Gestión de Recursos Humanos" {
+  usecase "UC-46: Gestionar historial de empleados" as UC46
+  usecase "UC-47: Control de asistencia" as UC47
+  usecase "UC-48: Solicitudes y saldo de vacaciones" as UC48
+  usecase "UC-49: Calcular nómina automática" as UC49
+  usecase "UC-50: Costos de personal por departamento" as UC50
+  usecase "UC-37: Asiento contable de nómina" as UC37
+}
+
+RRHH --> UC46
+RRHH --> UC47
+RRHH --> UC48
+RRHH --> UC49
+RRHH --> UC50
+Empleado --> UC47
+Empleado --> UC48
+Contador --> UC49
+Gerencia --> UC50
+
+UC49 ..> UC47 : <<include>>
+UC49 ..> UC48 : <<include>>
+UC49 ..> UC37 : <<include>>
+@enduml

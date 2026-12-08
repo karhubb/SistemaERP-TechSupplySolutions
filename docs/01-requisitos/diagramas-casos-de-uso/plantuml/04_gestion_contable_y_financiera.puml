@@ -1,0 +1,52 @@
+@startuml gestion_contable_y_financiera
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam usecase {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+  ArrowColor #475569
+}
+skinparam actor {
+  BackgroundColor #E2E8F0
+  BorderColor #1E293B
+}
+
+title Módulo 6: Gestión Contable y Financiera
+
+actor "Contador" as Contador
+actor "Gerencia" as Gerencia
+actor "Sistema" as Sistema <<Automático>>
+actor "SAT" as SAT <<Externo>>
+
+rectangle "Gestión Contable y Financiera" {
+  usecase "UC-36: Gestionar plan de cuentas" as UC36
+  usecase "UC-37: Asientos contables automáticos" as UC37
+  usecase "UC-38: Asientos contables manuales" as UC38
+  usecase "UC-39: Consultar libro mayor" as UC39
+  usecase "UC-40: Balance de prueba en tiempo real" as UC40
+  usecase "UC-41: Estados financieros" as UC41
+  usecase "UC-42: Conciliación operativa-contable" as UC42
+  usecase "UC-43: Control presupuestario" as UC43
+  usecase "UC-44: Auditar trazabilidad contable" as UC44
+  usecase "UC-45: Reportes fiscales SAT/IVA" as UC45
+}
+
+Contador --> UC36
+Contador --> UC38
+Contador --> UC39
+Contador --> UC40
+Contador --> UC41
+Contador --> UC42
+Contador --> UC43
+Contador --> UC44
+Contador --> UC45
+Gerencia --> UC41
+Gerencia --> UC43
+Sistema --> UC37
+SAT --> UC45
+
+UC41 ..> UC40 : <<include>>
+UC40 ..> UC39 : <<include>>
+@enduml

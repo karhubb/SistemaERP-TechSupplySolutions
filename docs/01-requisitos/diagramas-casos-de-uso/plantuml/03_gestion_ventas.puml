@@ -1,0 +1,56 @@
+@startuml gestion_ventas
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam usecase {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+  ArrowColor #475569
+}
+skinparam actor {
+  BackgroundColor #E2E8F0
+  BorderColor #1E293B
+}
+
+title Módulo 5: Gestión de Ventas y Portal de Clientes
+
+actor "Cliente\n(Portal Web)" as Cliente
+actor "Vendedor" as Vendedor
+actor "Contador" as Contador
+actor "Transportista" as Transportista <<Externo>>
+
+rectangle "Gestión de Ventas y Pedidos" {
+  usecase "UC-18: Verificar stock en tiempo real" as UC18
+  usecase "UC-27: Realizar pedido en línea" as UC27
+  usecase "UC-28: Gestionar cotizaciones" as UC28
+  usecase "UC-29: Crear orden de venta" as UC29
+  usecase "UC-30: Calcular impuestos y comisiones" as UC30
+  usecase "UC-31: Validar crédito y cobranza" as UC31
+  usecase "UC-32: Generar orden, remisión y factura" as UC32
+  usecase "UC-33: Registrar pago de cliente" as UC33
+  usecase "UC-34: Consultar historial de cliente" as UC34
+  usecase "UC-35: Rastrear envíos" as UC35
+}
+
+Cliente --> UC27
+Cliente --> UC34
+Cliente --> UC35
+Vendedor --> UC28
+Vendedor --> UC29
+Vendedor --> UC31
+Vendedor --> UC32
+Vendedor --> UC34
+Vendedor --> UC35
+Contador --> UC31
+Contador --> UC33
+Transportista --> UC35
+
+UC27 ..> UC29 : <<include>>
+UC28 ..> UC18 : <<include>>
+UC29 ..> UC18 : <<include>>
+UC29 ..> UC30 : <<include>>
+UC29 ..> UC31 : <<include>>
+UC29 ..> UC32 : <<include>>
+UC29 ..> UC35 : <<extend>>
+@enduml

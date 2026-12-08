@@ -1,0 +1,38 @@
+@startuml catalogos
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam usecase {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+  ArrowColor #475569
+}
+skinparam actor {
+  BackgroundColor #E2E8F0
+  BorderColor #1E293B}
+
+title Módulo 2: Gestión Maestra (Catálogos)
+
+actor "Administrador\ndel Sistema" as Admin
+actor "Gerente de\nCompras" as Compras
+actor "Encargado de\nAlmacén" as Almacen
+actor "Vendedor" as Vendedor
+
+rectangle "Gestión Maestra" {
+  usecase "UC-05: Gestionar catálogo de\nproductos (SKU único)" as UC05
+  usecase "UC-06: Gestionar catálogo de\nproveedores" as UC06
+  usecase "UC-07: Gestionar catálogo de\nclientes" as UC07
+  usecase "UC-08: Gestionar almacenes\ny sedes" as UC08
+  usecase "UC-09: Gestionar rutas de\nentrega" as UC09
+}
+
+Admin --> UC05
+Admin --> UC08
+Admin --> UC09
+Compras --> UC06
+Almacen --> UC05
+Almacen --> UC08
+Almacen --> UC09
+Vendedor --> UC07
+@enduml

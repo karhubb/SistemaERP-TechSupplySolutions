@@ -1,0 +1,41 @@
+@startuml reporteria_inteligencia_negocio
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam usecase {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+  ArrowColor #475569
+}
+skinparam actor {
+  BackgroundColor #E2E8F0
+  BorderColor #1E293B
+}
+
+title Módulo 8: Reportería e Inteligencia de Negocio
+
+actor "Gerencia" as Gerencia
+actor "Gerente de Compras" as Compras
+actor "Vendedor" as Vendedor
+actor "Contador" as Contador
+actor "Almacén" as Almacen
+
+rectangle "Reportería e Inteligencia de Negocio" {
+  usecase "UC-51: Dashboards en tiempo real" as UC51
+  usecase "UC-52: Reportes parametrizables" as UC52
+  usecase "UC-53: Rentabilidad por cliente" as UC53
+  usecase "UC-54: Reporte de margen operativo" as UC54
+  usecase "UC-25: Análisis ABC de inventario" as UC25
+}
+
+Gerencia --> UC51
+Gerencia --> UC52
+Gerencia --> UC53
+Gerencia --> UC54
+Gerencia --> UC25
+Compras --> UC52
+Vendedor --> UC53
+Contador --> UC54
+Almacen --> UC25
+@enduml
