@@ -89,6 +89,7 @@ Usuario "0..*" -- "0..1" Cliente : accede portal >
 
 
 
+
 ```
 
 ### 2.2 Módulo 2: Gestión Maestra (Catálogos)
@@ -304,6 +305,7 @@ RecepcionBienes "1" --> "0..1" CuentaPorPagar : genera >
 
 
 
+
 ```
 
 ### 2.4 Módulo 4: Gestión de Inventario
@@ -390,6 +392,9 @@ ConteoCiclico "1" *-- "1..*" DetalleConteo
 ConteoCiclico "1" --> "0..*" MovimientoInventario : genera ajuste >
 StockAlmacen "1" -- "0..*" AlertaStock : dispara >
 @enduml
+
+
+
 
 ```
 
@@ -719,7 +724,7 @@ ServicioReporteriaBI ..> ExportadorDocumentos : delega
 Generado a partir de los ocho modelos individuales para mantener sus atributos y relaciones sincronizados.
 
 ```plantuml
-@startuml
+@startuml diagrama_global_clases
 skinparam classAttributeIconSize 0
 skinparam packageStyle folder
 title Vista Lógica Global - TechSupply Solutions
@@ -1315,6 +1320,7 @@ PagoCliente "0..1" --> "0..1" DocumentoOrigen : origen contable
 MovimientoInventario "0..1" --> "0..1" DocumentoOrigen : origen contable
 Nomina "0..1" --> "0..1" DocumentoOrigen : origen contable
 @enduml
+
 ```
 
 ### 3.1 Restricciones de integridad
@@ -1331,7 +1337,7 @@ Nomina "0..1" --> "0..1" DocumentoOrigen : origen contable
 ### 4.1 Paquetes por Capas Arquitectónicas
 
 ```plantuml
-@startuml
+@startuml capas_arquitectonicas
 skinparam shadowing false
 skinparam roundcorner 8
 skinparam packageStyle folder
@@ -1524,6 +1530,6 @@ C_CON ..> I_AUD
 C_REP ..> I_PDF
 C_REP ..> I_BUS
 @enduml
-
-
 ```
+
+Autenticación/RBAC es el séptimo componente reutilizable junto con búsqueda/paginación, PDF, auditoría, notificaciones, validación y CRUD genérico. Las fronteras transaccionales pertenecen a servicios de negocio.
