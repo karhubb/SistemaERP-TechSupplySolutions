@@ -32,5 +32,4 @@ Admin --> UC03
 Admin --> UC04
 Usuario --> UC01
 Cliente --> UC01
-UC02 ..> UC03 : <<include>>
 @enduml

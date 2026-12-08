@@ -26,7 +26,7 @@ rectangle "Gestión de Recursos Humanos" {
   usecase "UC-48: Solicitudes y saldo de vacaciones" as UC48
   usecase "UC-49: Calcular nómina automática" as UC49
   usecase "UC-50: Costos de personal por departamento" as UC50
-  usecase "UC-37: Asiento contable de nómina" as UC37
+  usecase "UC-37: Asientos contables automáticos" as UC37
 }
 
 RRHH --> UC46
@@ -39,7 +39,5 @@ Empleado --> UC48
 Contador --> UC49
 Gerencia --> UC50
 
-UC49 ..> UC47 : <<include>>
-UC49 ..> UC48 : <<include>>
 UC49 ..> UC37 : <<include>>
 @enduml

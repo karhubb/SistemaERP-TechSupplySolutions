@@ -1,0 +1,224 @@
+@startuml diagrama_general_casos_de_uso
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam nodesep 12
+skinparam ranksep 35
+skinparam usecase {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+  ArrowColor #475569
+  FontSize 11
+}
+skinparam actor {
+  BackgroundColor #E2E8F0
+  BorderColor #1E293B
+  FontSize 11
+}
+
+title Diagrama General de Casos de Uso — ERP TechSupply Solutions (54 UCs)
+
+actor "Administrador\ndel Sistema" as Admin
+actor "Usuario Interno" as Usuario
+actor "Cliente\n(Portal Web)" as Cliente
+actor "Gerente de\nCompras" as Compras
+actor "Encargado de\nAlmacén" as Almacen
+actor "Vendedor" as Vendedor
+actor "Contador" as Contador
+actor "Gerente de\nRRHH" as RRHH
+actor "Empleado" as Empleado
+actor "Gerencia" as Gerencia
+actor "Sistema" as Sistema <<Automático>>
+actor "Lector Códigos\nde Barras" as Scanner <<Hardware>>
+actor "Transportista" as Transportista <<Externo>>
+
+rectangle "Sistema ERP Integral — TechSupply Solutions" {
+
+  package "M1: Seguridad y Control de Acceso" {
+    usecase "UC-01: Autenticar usuario (JWT)" as UC01
+    usecase "UC-02: Gestionar usuarios" as UC02
+    usecase "UC-03: Gestionar roles y permisos (RBAC)" as UC03
+    usecase "UC-04: Consultar bitácora de auditoría" as UC04
+  }
+
+  package "M2: Gestión Maestra (Catálogos)" {
+    usecase "UC-05: Gestionar catálogo de productos (SKU)" as UC05
+    usecase "UC-06: Gestionar catálogo de proveedores" as UC06
+    usecase "UC-07: Gestionar catálogo de clientes" as UC07
+    usecase "UC-08: Gestionar almacenes y sedes" as UC08
+    usecase "UC-09: Gestionar rutas de entrega" as UC09
+  }
+
+  package "M3: Gestión de Compras" {
+    usecase "UC-10: Generar requisición manual" as UC10
+    usecase "UC-11: Generar requisición automática" as UC11
+    usecase "UC-12: Aprobar requisición" as UC12
+    usecase "UC-13: Generar orden de compra" as UC13
+    usecase "UC-14: Consultar histórico de proveedores" as UC14
+    usecase "UC-15: Verificar y recibir bienes" as UC15
+    usecase "UC-16: Gestionar devoluciones" as UC16
+    usecase "UC-17: Registrar cuenta por pagar" as UC17
+  }
+
+  package "M4: Gestión de Inventario" {
+    usecase "UC-18: Consultar stock en tiempo real" as UC18
+    usecase "UC-19: Registrar entrada de bienes" as UC19
+    usecase "UC-20: Registrar salida de bienes" as UC20
+    usecase "UC-21: Realizar ajustes auditados" as UC21
+    usecase "UC-22: Realizar conteos cíclicos" as UC22
+    usecase "UC-23: Escanear códigos de barras" as UC23
+    usecase "UC-24: Alertas de stock bajo/obsoleto" as UC24
+    usecase "UC-25: Análisis ABC de inventario" as UC25
+    usecase "UC-26: Reporte de rotación" as UC26
+  }
+
+  package "M5: Gestión de Ventas y Portal" {
+    usecase "UC-27: Realizar pedido en línea" as UC27
+    usecase "UC-28: Gestionar cotizaciones" as UC28
+    usecase "UC-29: Crear orden de venta" as UC29
+    usecase "UC-30: Calcular impuestos y comisiones" as UC30
+    usecase "UC-31: Validar crédito y cobranza" as UC31
+    usecase "UC-32: Generar orden, remisión y factura" as UC32
+    usecase "UC-33: Registrar pago de cliente" as UC33
+    usecase "UC-34: Consultar historial de cliente" as UC34
+    usecase "UC-35: Rastrear envíos" as UC35
+  }
+
+  package "M6: Gestión Contable y Financiera" {
+    usecase "UC-36: Gestionar plan de cuentas" as UC36
+    usecase "UC-37: Asientos contables automáticos" as UC37
+    usecase "UC-38: Asientos contables manuales" as UC38
+    usecase "UC-39: Consultar libro mayor" as UC39
+    usecase "UC-40: Balance de prueba en tiempo real" as UC40
+    usecase "UC-41: Estados financieros" as UC41
+    usecase "UC-42: Conciliación operativa-contable" as UC42
+    usecase "UC-43: Control y validación presupuestaria" as UC43
+    usecase "UC-44: Auditar trazabilidad contable" as UC44
+    usecase "UC-45: Reportes fiscales SAT/IVA" as UC45
+  }
+
+  package "M7: Gestión de Recursos Humanos" {
+    usecase "UC-46: Gestionar historial de empleados" as UC46
+    usecase "UC-47: Control de asistencia" as UC47
+    usecase "UC-48: Solicitudes y saldo de vacaciones" as UC48
+    usecase "UC-49: Calcular nómina automática" as UC49
+    usecase "UC-50: Costos de personal por departamento" as UC50
+  }
+
+  package "M8: Reportería e Inteligencia de Negocio" {
+    usecase "UC-51: Dashboards en tiempo real" as UC51
+    usecase "UC-52: Reportes parametrizables" as UC52
+    usecase "UC-53: Rentabilidad por cliente" as UC53
+    usecase "UC-54: Reporte de margen operativo" as UC54
+  }
+}
+
+' --- Módulo 1 ---
+Admin --> UC01
+Admin --> UC02
+Admin --> UC03
+Admin --> UC04
+Usuario --> UC01
+Cliente --> UC01
+
+' --- Módulo 2 ---
+Admin --> UC05
+Admin --> UC08
+Admin --> UC09
+Compras --> UC06
+Almacen --> UC05
+Almacen --> UC08
+Almacen --> UC09
+Vendedor --> UC07
+
+' --- Módulo 3 ---
+Compras --> UC10
+Compras --> UC12
+Compras --> UC13
+Compras --> UC14
+Compras --> UC16
+Almacen --> UC15
+Almacen --> UC16
+Sistema --> UC11
+Contador --> UC17
+
+' --- Módulo 4 ---
+Almacen --> UC18
+Almacen --> UC19
+Almacen --> UC20
+Almacen --> UC21
+Almacen --> UC22
+Almacen --> UC23
+Almacen --> UC24
+Almacen --> UC25
+Almacen --> UC26
+Vendedor --> UC18
+Gerencia --> UC25
+Gerencia --> UC26
+Scanner --> UC23
+Sistema --> UC24
+
+' --- Módulo 5 ---
+Cliente --> UC27
+Cliente --> UC34
+Cliente --> UC35
+Vendedor --> UC28
+Vendedor --> UC29
+Vendedor --> UC31
+Vendedor --> UC32
+Vendedor --> UC34
+Vendedor --> UC35
+Contador --> UC31
+Contador --> UC33
+Transportista --> UC35
+
+' --- Módulo 6 ---
+Contador --> UC36
+Contador --> UC38
+Contador --> UC39
+Contador --> UC40
+Contador --> UC41
+Contador --> UC42
+Contador --> UC43
+Contador --> UC44
+Contador --> UC45
+Gerencia --> UC41
+Gerencia --> UC43
+Sistema --> UC37
+
+' --- Módulo 7 ---
+RRHH --> UC46
+RRHH --> UC47
+RRHH --> UC48
+RRHH --> UC49
+RRHH --> UC50
+Empleado --> UC47
+Empleado --> UC48
+Contador --> UC49
+Gerencia --> UC50
+
+' --- Módulo 8 ---
+Gerencia --> UC51
+Gerencia --> UC52
+Gerencia --> UC53
+Gerencia --> UC54
+Compras --> UC52
+Vendedor --> UC53
+Contador --> UC54
+
+' --- Relaciones <<include>> y <<extend>> ---
+UC12 ..> UC43 : <<include>>
+UC16 ..> UC15 : <<extend>>
+UC23 ..> UC19 : <<extend>>
+UC23 ..> UC20 : <<extend>>
+UC23 ..> UC22 : <<extend>>
+UC21 ..> UC22 : <<extend>>
+UC27 ..> UC18 : <<include>>
+UC27 ..> UC29 : <<include>>
+UC28 ..> UC18 : <<include>>
+UC29 ..> UC18 : <<include>>
+UC29 ..> UC30 : <<include>>
+UC29 ..> UC31 : <<include>>
+UC49 ..> UC37 : <<include>>
+@enduml

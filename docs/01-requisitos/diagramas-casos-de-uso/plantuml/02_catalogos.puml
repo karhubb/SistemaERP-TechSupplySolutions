@@ -10,7 +10,8 @@ skinparam usecase {
 }
 skinparam actor {
   BackgroundColor #E2E8F0
-  BorderColor #1E293B}
+  BorderColor #1E293B
+}
 
 title Módulo 2: Gestión Maestra (Catálogos)
 

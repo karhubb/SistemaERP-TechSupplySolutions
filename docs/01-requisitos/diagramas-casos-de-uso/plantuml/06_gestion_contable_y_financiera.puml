@@ -18,7 +18,6 @@ title Módulo 6: Gestión Contable y Financiera
 actor "Contador" as Contador
 actor "Gerencia" as Gerencia
 actor "Sistema" as Sistema <<Automático>>
-actor "SAT" as SAT <<Externo>>
 
 rectangle "Gestión Contable y Financiera" {
   usecase "UC-36: Gestionar plan de cuentas" as UC36
@@ -28,7 +27,7 @@ rectangle "Gestión Contable y Financiera" {
   usecase "UC-40: Balance de prueba en tiempo real" as UC40
   usecase "UC-41: Estados financieros" as UC41
   usecase "UC-42: Conciliación operativa-contable" as UC42
-  usecase "UC-43: Control presupuestario" as UC43
+  usecase "UC-43: Control y validación presupuestaria" as UC43
   usecase "UC-44: Auditar trazabilidad contable" as UC44
   usecase "UC-45: Reportes fiscales SAT/IVA" as UC45
 }
@@ -45,8 +44,4 @@ Contador --> UC45
 Gerencia --> UC41
 Gerencia --> UC43
 Sistema --> UC37
-SAT --> UC45
-
-UC41 ..> UC40 : <<include>>
-UC40 ..> UC39 : <<include>>
 @enduml

@@ -16,10 +16,10 @@ skinparam actor {
 title Módulo 8: Reportería e Inteligencia de Negocio
 
 actor "Gerencia" as Gerencia
-actor "Gerente de Compras" as Compras
+actor "Gerente de\nCompras" as Compras
 actor "Vendedor" as Vendedor
 actor "Contador" as Contador
-actor "Almacén" as Almacen
+actor "Encargado de\nAlmacén" as Almacen
 
 rectangle "Reportería e Inteligencia de Negocio" {
   usecase "UC-51: Dashboards en tiempo real" as UC51
