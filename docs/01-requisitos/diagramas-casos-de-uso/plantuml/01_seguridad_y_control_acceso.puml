@@ -1,0 +1,35 @@
+@startuml seguridad_y_control_acceso
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam usecase {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+  ArrowColor #475569
+}
+skinparam actor {
+  BackgroundColor #E2E8F0
+  BorderColor #1E293B
+}
+
+title Módulo 1: Seguridad y Control de Acceso
+
+actor "Administrador\ndel Sistema" as Admin
+actor "Usuario Interno" as Usuario
+actor "Cliente\n(Portal Web)" as Cliente
+
+rectangle "Seguridad y Control de Acceso" {
+  usecase "UC-01: Autenticar usuario\n(JWT)" as UC01
+  usecase "UC-02: Gestionar usuarios" as UC02
+  usecase "UC-03: Gestionar roles y\npermisos (RBAC)" as UC03
+  usecase "UC-04: Consultar bitácora de\nauditoría de cambios" as UC04
+}
+
+Admin --> UC01
+Admin --> UC02
+Admin --> UC03
+Admin --> UC04
+Usuario --> UC01
+Cliente --> UC01
+@enduml

@@ -1,0 +1,19 @@
+@startuml gestion_contable_y_financiera
+title Proceso TO-BE: Gestión Contable y Financiera
+
+|Módulos Operativos (Compras / Ventas / Inventario / RRHH)|
+start
+:Ejecutar transacción validada (Factura, Recepción, Nómina);
+
+|Sistema ERP (Motor Contable)|
+:Aplicar reglas del Plan de Cuentas (UC-36);
+:Generar asiento contable automático de partida doble (UC-37);
+:Vincular asiento con documento fuente para auditoría (UC-44);
+:Actualizar Libro Mayor (UC-39) y Balance de Prueba (UC-40);
+
+|Contador / Gerencia|
+:Ejecutar conciliación operativa-contable (UC-42);
+:Consultar Estados Financieros en tiempo real (UC-41);
+:Generar reportes fiscales SAT, IVA y retenciones (UC-45);
+stop
+@enduml

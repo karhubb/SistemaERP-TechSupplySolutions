@@ -1,0 +1,39 @@
+@startuml rechazo-devolucion
+skinparam shadowing false
+skinparam roundcorner 8
+
+title Vista de Procesos - Rechazo en Muelle vs. Devolución Posterior
+
+actor "Almacenista /\nCompras" as USR
+participant "API Compras\n(Spring Boot)" as COM
+participant "Control\nInventario" as INV
+participant "Motor\nContable" as CON
+database "Supabase\n(PostgreSQL)" as DB
+
+alt Escenario A: Rechazo en muelle (antes de aceptar recepción)
+  USR -> COM : Registrar rechazo en inspección (ocId, itemsDañados[], motivo)
+  activate COM
+  COM -> DB : BEGIN TRANSACTION (@Transactional)
+  COM -> DB : INSERT RecepcionBienes + DetalleRecepcion (rechazadas) + auditoría
+  COM -> DB : COMMIT
+  COM --> USR : 200 OK (Rechazo registrado; sin ingreso a stock ni CxP)
+  deactivate COM
+
+else Escenario B: Devolución posterior (mercancía ya aceptada en stock)
+  USR -> COM : Registrar devolución a proveedor (recepcionId, items[], motivo)
+  activate COM
+  COM -> DB : BEGIN TRANSACTION (@Transactional)
+  COM -> DB : bloquear detalles de recepción y validar saldo retornable
+  COM -> INV : validarYDescontarStockDevuelto(items[])
+  INV -> DB : bloquear stock por SKU/almacén en orden estable\n+ validar disponible y registrar salida
+  COM -> DB : INSERT INTO devolucion_proveedor + detalle_devolucion
+  COM -> CON : ajustarCxPYGenerarReversion(recepcionId, montoDevuelto)
+  CON -> DB : bloquear CxP y ajustar saldo pendiente
+  note over CON,DB : Si ya fue pagada, no confirmar hasta definir tratamiento financiero
+  CON -> DB : INSERT asiento_contable (Reversión CxP vs Inventario)
+  COM -> DB : INSERT auditoría + DocumentoOrigen; guardar resultado idempotente
+  COM -> DB : COMMIT
+  COM --> USR : 201 Created (Devolución registrada y contabilizada)
+  deactivate COM
+end
+@enduml

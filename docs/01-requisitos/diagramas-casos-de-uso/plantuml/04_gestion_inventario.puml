@@ -1,0 +1,55 @@
+@startuml gestion_inventario
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam usecase {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+  ArrowColor #475569
+}
+skinparam actor {
+  BackgroundColor #E2E8F0
+  BorderColor #1E293B
+}
+
+title Módulo 4: Gestión de Inventario
+
+actor "Encargado de\nAlmacén" as Almacen
+actor "Vendedor" as Vendedor
+actor "Gerencia" as Gerencia
+actor "Lector Códigos\nde Barras" as Scanner <<Hardware>>
+actor "Sistema" as Sistema <<Automático>>
+
+rectangle "Gestión de Inventario" {
+  usecase "UC-18: Consultar stock en tiempo real" as UC18
+  usecase "UC-19: Registrar entrada de bienes" as UC19
+  usecase "UC-20: Registrar salida de bienes" as UC20
+  usecase "UC-21: Realizar ajustes auditados" as UC21
+  usecase "UC-22: Realizar conteos cíclicos" as UC22
+  usecase "UC-23: Escanear códigos de barras" as UC23
+  usecase "UC-24: Alertas de stock bajo/obsoleto" as UC24
+  usecase "UC-25: Análisis ABC de inventario" as UC25
+  usecase "UC-26: Reporte de rotación" as UC26
+}
+
+Almacen --> UC18
+Almacen --> UC19
+Almacen --> UC20
+Almacen --> UC21
+Almacen --> UC22
+Almacen --> UC23
+Almacen --> UC24
+Almacen --> UC25
+Almacen --> UC26
+Vendedor --> UC18
+Gerencia --> UC25
+Gerencia --> UC26
+Scanner --> UC23
+Sistema --> UC24
+
+UC23 ..> UC19 : <<extend>>
+UC23 ..> UC20 : <<extend>>
+UC23 ..> UC22 : <<extend>>
+UC21 ..> UC22 : <<extend>>
+@enduml

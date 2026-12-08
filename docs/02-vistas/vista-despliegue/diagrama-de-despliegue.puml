@@ -1,0 +1,59 @@
+@startuml diagrama-de-despliegue
+left to right direction
+skinparam shadowing false
+skinparam roundcorner 8
+
+title Vista de Despliegue - Infraestructura Cloud y Sedes TechSupply Solutions
+
+node "Oficina Administrativa Central" as SEDE_CENTRAL {
+  artifact "Navegador Web\n(Admin, Compras, Contabilidad, RRHH)" as BR_CENTRAL
+}
+
+node "Almacén Logístico" as SEDE_ALM {
+  artifact "Navegador / Terminal Almacén" as BR_ALM
+  artifact "Lector Código de Barras (HID)" as HW_BAR
+}
+
+node "Oficina Comercial" as SEDE_COM {
+  artifact "Navegador Web (Vendedores)" as BR_COM
+}
+
+node "Clientes Externos (Internet)" as CLI_EXT {
+  artifact "Navegador Web (Portal Clientes)" as BR_CLI
+}
+
+node "CDN / Servidor Estáticos (Vercel o Nginx)" as WEB_SRV {
+  artifact "techsupply-frontend (React 18 SPA)" as ART_FE
+}
+
+node "Servidor de Aplicaciones (Docker / Cloud PaaS)" as APP_SRV {
+  node "JVM 17+ (Contenedor Spring Boot 3)" as JVM {
+    artifact "techsupply-erp.jar\n(API REST, JWT, JasperReports, ShedLock)" as ART_BE
+  }
+}
+
+node "Supabase Cloud (PostgreSQL Administrado)" as SUPA {
+  database "PostgreSQL 14+ (Esquema 3FN)" as PG_DB
+  artifact "Respaldos según plan y política validada" as PG_BAK
+}
+
+cloud "API Externa Transportista" as EXT_TRA
+cloud "Portal SAT\n(Presentación Manual)" as EXT_SAT
+
+HW_BAR --> BR_ALM : Entrada USB / Bluetooth
+
+BR_CENTRAL --> ART_FE : Carga SPA (HTTPS)
+BR_ALM --> ART_FE : Carga SPA (HTTPS)
+BR_COM --> ART_FE : Carga SPA (HTTPS)
+BR_CLI --> ART_FE : Carga SPA (HTTPS)
+
+BR_CENTRAL --> ART_BE : API REST / JSON (HTTPS + JWT)
+BR_ALM --> ART_BE : API REST / JSON (HTTPS + JWT)
+BR_COM --> ART_BE : API REST / JSON (HTTPS + JWT)
+BR_CLI --> ART_BE : API REST / JSON (HTTPS + JWT)
+
+ART_BE --> PG_DB : JDBC / HikariCP (SSL/TLS)
+PG_DB ..> PG_BAK : Respaldo según política
+ART_BE --> EXT_TRA : HTTPS REST (Solicitud/consulta de guías; worker recuperable)
+BR_CENTRAL ..> EXT_SAT : Acceso manual; reportes como insumo (sin afirmar formato fiscal aceptado)
+@enduml

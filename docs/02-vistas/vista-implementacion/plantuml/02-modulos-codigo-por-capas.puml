@@ -1,0 +1,37 @@
+@startuml 02-modulos-codigo-por-capas
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam packageStyle folder
+
+title Vista de Implementación - Módulos de Código por Capas
+
+package "frontend/src" {
+  package "pages/" as FE_PAGES {}
+  package "components/" as FE_COMP {}
+  package "api/" as FE_API {}
+  package "context/ & hooks/" as FE_CTX {}
+}
+
+package "backend/src/main/java/com/techsupply/erp" {
+  package "controller/" as BE_CTRL {}
+  package "security/" as BE_SEC {}
+  package "dto/" as BE_DTO {}
+  package "service/ (8 módulos + @Transactional)" as BE_SVC {}
+  package "core/ (7 Componentes Reutilizables)" as BE_CORE {}
+  package "repository/ (DAL)" as BE_REPO {}
+  package "entity/ (JPA 3FN)" as BE_ENT {}
+}
+
+FE_PAGES ..> FE_COMP
+FE_PAGES ..> FE_API
+FE_PAGES ..> FE_CTX
+FE_API ..> BE_CTRL : Contrato OpenAPI (Swagger)
+
+BE_CTRL ..> BE_DTO
+BE_CTRL ..> BE_SVC
+BE_SEC ..> BE_SVC : autenticación
+BE_SVC ..> BE_REPO
+BE_SVC ..> BE_CORE
+BE_SVC ..> BE_DTO
+BE_REPO ..> BE_ENT
+@enduml

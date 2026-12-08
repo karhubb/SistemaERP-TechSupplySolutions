@@ -1,0 +1,596 @@
+@startuml diagrama_global_clases
+skinparam classAttributeIconSize 0
+skinparam packageStyle folder
+title Vista Lógica Global - TechSupply Solutions
+package "1. Seguridad" {
+  class Usuario {
+    +id: UUID
+    +username: String
+    +email: String
+    +passwordHash: String
+    +activo: Boolean
+    +ultimoAcceso: DateTime
+    +autenticar(password: String): TokenJWT
+    +cambiarPassword(nuevo: String): void
+  }
+
+  class Rol {
+    +id: UUID
+    +nombre: String
+    +descripcion: String
+    +asignarPermiso(permiso: Permiso): void
+  }
+
+  class Permiso {
+    +id: UUID
+    +modulo: String
+    +accion: String
+    +recurso: String
+  }
+
+  class BitacoraAuditoria {
+    +id: UUID
+    +entidad: String
+    +entidadId: UUID
+    +accion: String
+    +valorAnterior: JSON
+    +valorNuevo: JSON
+    +fechaHora: DateTime
+    +ipOrigen: String
+    +registrarCambio(): void
+  }
+}
+
+package "2. Gestión Maestra" {
+  class Producto {
+    +id: UUID
+    +sku: String
+    +codigoBarras: String
+    +nombre: String
+    +precioCompraBase: Decimal
+    +precioVenta: Decimal
+    +margenGanancia: Decimal
+    +stockMinimo: Integer
+    +diasObsolescencia: Integer
+    +activo: Boolean
+    +calcularMargen(): Decimal
+  }
+
+  class CategoriaProducto {
+    +id: UUID
+    +nombre: String
+    +nivel: Integer
+    +categoriaPadreId: UUID
+  }
+
+  class Proveedor {
+    +id: UUID
+    +rfc: String
+    +razonSocial: String
+    +contacto: String
+    +telefono: String
+    +email: String
+    +calificacion: Decimal
+    +tiempoEntregaPromDias: Integer
+  }
+
+  class Cliente {
+    +id: UUID
+    +rfc: String
+    +razonSocial: String
+    +email: String
+    +direccionEntrega: String
+    +limiteCredito: Decimal
+    +saldoActual: Decimal
+    +creditoComprometido: Decimal
+    +consultarCreditoDisponible(): Decimal
+    +diasCredito: Integer
+    +tieneCreditoDisponible(monto: Decimal): Boolean
+  }
+
+  class Sede {
+    +id: UUID
+    +nombre: String
+    +tipo: String
+    +direccion: String
+  }
+
+  class Departamento {
+    +id: UUID
+    +nombre: String
+    +sedeId: UUID
+  }
+
+  class Almacen {
+    +id: UUID
+    +codigo: String
+    +nombre: String
+    +sedeId: UUID
+    +direccion: String
+  }
+
+  class RutaEntrega {
+    +id: UUID
+    +nombre: String
+    +zona: String
+    +tiempoEstimadoHrs: Integer
+    +activa: Boolean
+  }
+}
+
+package "3. Compras" {
+  class RequisicionCompra {
+    +id: UUID
+    +folio: String
+    +fecha: DateTime
+    +origen: String
+    +estado: String
+    +departamentoId: UUID
+    +sedeId: UUID
+    +aprobar(usuarioId: UUID): void
+    +rechazar(motivo: String): void
+  }
+
+  class DetalleRequisicion {
+    +id: UUID
+    +productoId: UUID
+    +cantidadSolicitada: Integer
+  }
+
+  class OrdenCompra {
+    +id: UUID
+    +folio: String
+    +fechaEmision: DateTime
+    +fechaEntregaEsperada: Date
+    +total: Decimal
+    +estado: String
+    +generarPDF(): Bytes
+    +enviarProveedor(): void
+  }
+
+  class DetalleOrdenCompra {
+    +id: UUID
+    +productoId: UUID
+    +cantidad: Integer
+    +precioUnitario: Decimal
+    +subtotal: Decimal
+  }
+
+  class RecepcionBienes {
+    +id: UUID
+    +documentoOrigenId: UUID
+    +folio: String
+    +fechaRecepcion: DateTime
+    +estadoCalidad: String
+    +observaciones: String
+    +validarContraOrden(): Boolean
+    +confirmarRecepcion(): void
+  }
+
+  class DevolucionProveedor {
+    +id: UUID
+    +documentoOrigenId: UUID
+    +folio: String
+    +fecha: DateTime
+    +motivo: String
+    +montoTotal: Decimal
+  }
+
+  class CuentaPorPagar {
+    +id: UUID
+    +monto: Decimal
+    +saldoPendiente: Decimal
+    +fechaVencimiento: Date
+    +estado: String
+    +registrarPago(monto: Decimal): void
+  }
+
+  class HistorialPrecioProveedor {
+    +id: UUID
+    +proveedorId: UUID
+    +productoId: UUID
+    +precio: Decimal
+    +fechaVigencia: Date
+  }
+
+  class DetalleRecepcion {
+    +id: UUID
+    +detalleOrdenCompraId: UUID
+    +cantidadRecibida: Integer
+    +cantidadAceptada: Integer
+    +cantidadRechazada: Integer
+    +precioVerificado: Decimal
+    +estadoCalidad: String
+  }
+
+  class DetalleDevolucion {
+    +id: UUID
+    +detalleRecepcionId: UUID
+    +cantidad: Integer
+    +monto: Decimal
+  }
+}
+
+package "4. Inventario" {
+  class StockAlmacen {
+    +id: UUID
+    +productoId: UUID
+    +almacenId: UUID
+    +cantidadFisica: Integer
+    +cantidadReservada: Integer
+    +ultimaActualizacion: DateTime
+    +consultarDisponible(): Integer
+    +reservar(cantidad: Integer): void
+    +liberarReserva(cantidad: Integer): void
+    +confirmarSalida(cantidad: Integer): void
+  }
+
+  class ReservaInventario {
+    +id: UUID
+    +stockAlmacenId: UUID
+    +detalleOrdenVentaId: UUID
+    +cantidad: Integer
+    +estado: String
+    +fechaReserva: DateTime
+  }
+
+  class MovimientoInventario {
+    +id: UUID
+    +tipo: String
+    +cantidad: Integer
+    +motivo: String
+    +documentoOrigenId: UUID
+    +fechaMovimiento: DateTime
+    +usuarioId: UUID
+    +registrar(): void
+  }
+
+  class ConteoCiclico {
+    +id: UUID
+    +almacenId: UUID
+    +fechaProgramada: Date
+    +estado: String
+    +ejecutarConteo(): void
+    +cerrar(): void
+  }
+
+  class DetalleConteo {
+    +id: UUID
+    +productoId: UUID
+    +stockTeorico: Integer
+    +stockFisico: Integer
+    +diferencia: Integer
+  }
+
+  class AlertaStock {
+    +id: UUID
+    +productoId: UUID
+    +almacenId: UUID
+    +tipoAlerta: String
+    +fechaGeneracion: DateTime
+    +atendida: Boolean
+  }
+
+  class ClasificacionABC {
+    +id: UUID
+    +productoId: UUID
+    +categoriaABC: String
+    +valorConsumoAnual: Decimal
+    +indiceRotacion: Decimal
+    +recalcular(): void
+  }
+}
+
+package "5. Ventas" {
+  class Cotizacion {
+    +id: UUID
+    +folio: String
+    +fecha: DateTime
+    +vigencia: Date
+    +total: Decimal
+    +estado: String
+    +convertirAOrden(): OrdenVenta
+  }
+
+  class DetalleCotizacion {
+    +id: UUID
+    +productoId: UUID
+    +cantidad: Integer
+    +precioUnitario: Decimal
+    +descuento: Decimal
+  }
+
+  class OrdenVenta {
+    +id: UUID
+    +folio: String
+    +canal: String
+    +fecha: DateTime
+    +subtotal: Decimal
+    +impuestosIVA: Decimal
+    +descuentoTotal: Decimal
+    +comisionVendedor: Decimal
+    +total: Decimal
+    +estado: String
+    +confirmar(): void
+    +calcularTotales(): void
+  }
+
+  class DetalleOrdenVenta {
+    +id: UUID
+    +productoId: UUID
+    +cantidad: Integer
+    +precioUnitario: Decimal
+  }
+
+  class Remision {
+    +id: UUID
+    +folio: String
+    +fechaDespacho: DateTime
+    +generarPDF(): Bytes
+  }
+
+  class Factura {
+    +id: UUID
+    +documentoOrigenId: UUID
+    +folioFiscal: String
+    +fechaEmision: DateTime
+    +subtotal: Decimal
+    +iva: Decimal
+    +total: Decimal
+    +estadoPago: String
+    +generarPDF(): Bytes
+  }
+
+  class PagoCliente {
+    +id: UUID
+    +documentoOrigenId: UUID
+    +fechaPago: DateTime
+    +monto: Decimal
+    +metodoPago: String
+    +referencia: String
+    +aplicarAFactura(): void
+  }
+
+  class EnvioTransportista {
+    +id: UUID
+    +numeroGuia: String
+    +transportista: String
+    +estatus: String
+    +ultimaActualizacion: DateTime
+    +consultarEstatusExterno(): String
+  }
+}
+
+package "6. Contabilidad" {
+  class CuentaContable {
+    +id: UUID
+    +codigo: String
+    +nombre: String
+    +tipo: String
+    +naturaleza: String
+    +nivel: Integer
+    +saldoActual: Decimal
+    +obtenerSaldo(): Decimal
+  }
+
+  class DocumentoOrigen {
+    +id: UUID
+    +tipoDocumento: String
+    +folioExterno: String
+    +claveEvento: String
+    +fechaEvento: DateTime
+  }
+
+  class AsientoContable {
+    +id: UUID
+    +numeroPoliza: String
+    +fecha: DateTime
+    +concepto: String
+    +documentoOrigenId: UUID
+    +esAutomatico: Boolean
+    +validarPartidaDoble(): Boolean
+  }
+
+  class DetalleAsiento {
+    +id: UUID
+    +cuentaId: UUID
+    +debe: Decimal
+    +haber: Decimal
+    +descripcion: String
+  }
+
+  class PresupuestoDepartamento {
+    +id: UUID
+    +departamentoId: UUID
+    +periodo: String
+    +montoAsignado: Decimal
+    +montoComprometido: Decimal
+    +montoEjercido: Decimal
+    +validarDisponibilidad(monto: Decimal): Boolean
+  }
+
+  class ReporteFinanciero {
+    +tipo: String
+    +fechaInicio: Date
+    +fechaFin: Date
+    +generarBalancePrueba(): JSON
+    +generarEstadoResultados(): JSON
+    +generarBalanceGeneral(): JSON
+    +generarFlujoCaja(): JSON
+  }
+
+  class ReporteFiscalSAT {
+    +periodo: String
+    +ivaTrasladado: Decimal
+    +ivaAcreditable: Decimal
+    +retenciones: Decimal
+    +exportarDeclaracion(): Bytes
+  }
+}
+
+package "7. RRHH" {
+  class Empleado {
+    +id: UUID
+    +numeroEmpleado: String
+    +nombreCompleto: String
+    +sedeId: UUID
+    +departamentoId: UUID
+    +fechaIngreso: Date
+    +diasVacacionesDisponibles: Integer
+  }
+
+  class RegistroAsistencia {
+    +id: UUID
+    +fecha: Date
+    +horaEntrada: Time
+    +horaSalida: Time
+    +tipoIncidencia: String
+    +registrarMarca(): void
+  }
+
+  class SolicitudVacaciones {
+    +id: UUID
+    +fechaInicio: Date
+    +fechaFin: Date
+    +diasSolicitados: Integer
+    +estado: String
+    +aprobar(): void
+    +rechazar(): void
+  }
+
+  class Nomina {
+    +id: UUID
+    +documentoOrigenId: UUID
+    +periodoInicio: Date
+    +periodoFin: Date
+    +fechaPago: Date
+    +totalPercepciones: Decimal
+    +totalDeducciones: Decimal
+    +estado: String
+    +totalNeto: Decimal
+    +calcularPeriodo(): void
+    +confirmar(): void
+  }
+
+  class DetalleNomina {
+    +id: UUID
+    +empleadoId: UUID
+    +sueldoBruto: Decimal
+    +deducciones: Decimal
+    +netoAPagar: Decimal
+  }
+
+  class HistorialLaboral {
+    +id: UUID
+    +puesto: String
+    +tipoContrato: String
+    +departamentoId: UUID
+    +salarioBase: Decimal
+    +fechaInicioVigencia: Date
+    +fechaFinVigencia: Date
+  }
+}
+
+package "8. Reportería BI" {
+  class ServicioReporteriaBI {
+    +generarDashboardEjecutivo(sedeId: UUID): DashboardKPI
+    +ejecutarReporteParametrizable(filtros: FiltroReporte): DatosReporte
+    +calcularRentabilidadPorCliente(periodo: String): List
+    +calcularMargenOperativo(lineaId: UUID): Decimal
+  }
+
+  class FiltroReporte {
+    +fechaInicio: Date
+    +fechaFin: Date
+    +sedeId: UUID
+    +departamento: String
+    +categoriaId: UUID
+  }
+
+  class DashboardKPI {
+    +ventasDia: Decimal
+    +ventasMes: Decimal
+    +valorInventario: Decimal
+    +alertasStockBajo: Integer
+    +margenPromedio: Decimal
+  }
+
+  class ExportadorDocumentos {
+    +exportarPDF(datos: DatosReporte): Bytes
+    +exportarCSV(datos: DatosReporte): Bytes
+  }
+}
+
+Usuario "0..*" -- "1..*" Rol : posee >
+Rol "0..*" -- "1..*" Permiso : contiene >
+Usuario "0..1" -- "0..*" BitacoraAuditoria : genera >
+Usuario "0..1" -- "0..1" Empleado : autentica >
+Usuario "0..*" -- "0..1" Cliente : accede portal >
+CategoriaProducto "0..*" --> "0..1" CategoriaProducto : subcategoría
+Producto "0..*" --> "1" CategoriaProducto : pertenece a >
+Producto "0..*" --> "1" Proveedor : proveedor principal >
+Sede "1" -- "0..*" Almacen : aloja >
+Sede "1" -- "0..*" Departamento : agrupa >
+Almacen "1" -- "0..*" RutaEntrega : origina >
+RequisicionCompra "1" *-- "1..*" DetalleRequisicion
+RequisicionCompra "1" --> "0..1" OrdenCompra : genera >
+OrdenCompra "1" *-- "1..*" DetalleOrdenCompra
+OrdenCompra "1" -- "0..*" RecepcionBienes : recibe >
+RecepcionBienes "1" *-- "1..*" DetalleRecepcion
+DetalleOrdenCompra "1" -- "0..*" DetalleRecepcion
+RecepcionBienes "1" -- "0..*" DevolucionProveedor : origina >
+DevolucionProveedor "1" *-- "1..*" DetalleDevolucion
+DetalleRecepcion "1" -- "0..*" DetalleDevolucion
+RecepcionBienes "1" --> "0..1" CuentaPorPagar : genera >
+StockAlmacen "1" -- "0..*" ReservaInventario : compromete >
+StockAlmacen "1" -- "0..*" MovimientoInventario : registra >
+ConteoCiclico "1" *-- "1..*" DetalleConteo
+ConteoCiclico "1" --> "0..*" MovimientoInventario : genera ajuste >
+StockAlmacen "1" -- "0..*" AlertaStock : dispara >
+Cotizacion "1" *-- "1..*" DetalleCotizacion
+Cotizacion "0..1" --> "0..1" OrdenVenta : se convierte en >
+OrdenVenta "1" *-- "1..*" DetalleOrdenVenta
+OrdenVenta "1" --> "0..1" Remision : genera >
+OrdenVenta "1" --> "0..1" Factura : genera >
+Factura "1" -- "0..*" PagoCliente : recibe >
+Remision "1" --> "0..1" EnvioTransportista : rastrea >
+CuentaContable "0..*" --> "0..1" CuentaContable : cuenta padre
+DocumentoOrigen "1" -- "0..*" AsientoContable : origina >
+AsientoContable "1" *-- "2..*" DetalleAsiento
+DetalleAsiento "0..*" --> "1" CuentaContable : afecta >
+AsientoContable ..> ReporteFinanciero : alimenta >
+AsientoContable ..> ReporteFiscalSAT : consolida >
+Empleado "1" *-- "1..*" HistorialLaboral : historial >
+Empleado "1" -- "0..*" RegistroAsistencia : registra >
+Empleado "1" -- "0..*" SolicitudVacaciones : solicita >
+Nomina "1" *-- "1..*" DetalleNomina
+Empleado "1" -- "0..*" DetalleNomina : percibe >
+ServicioReporteriaBI ..> FiltroReporte : usa
+ServicioReporteriaBI ..> DashboardKPI : construye
+ServicioReporteriaBI ..> ExportadorDocumentos : delega
+OrdenCompra "0..*" --> "1" Proveedor
+HistorialPrecioProveedor "0..*" --> "1" Proveedor
+HistorialPrecioProveedor "0..*" --> "1" Producto
+RequisicionCompra "0..*" --> "1" Departamento
+RequisicionCompra "0..*" --> "1" Sede
+PresupuestoDepartamento "0..*" --> "1" Departamento
+Empleado "0..*" --> "1" Departamento
+Empleado "0..*" --> "1" Sede
+HistorialLaboral "0..*" --> "1" Departamento
+RequisicionCompra ..> PresupuestoDepartamento : valida
+StockAlmacen "0..*" --> "1" Producto
+StockAlmacen "0..*" --> "1" Almacen
+ReservaInventario "0..*" --> "1" DetalleOrdenVenta
+ClasificacionABC --> Producto
+OrdenVenta "0..*" --> "1" Cliente
+Remision --> RutaEntrega
+ServicioReporteriaBI ..> OrdenVenta
+ServicioReporteriaBI ..> StockAlmacen
+ServicioReporteriaBI ..> AsientoContable
+RecepcionBienes "0..1" --> "0..1" DocumentoOrigen : origen contable
+DevolucionProveedor "0..1" --> "0..1" DocumentoOrigen : origen contable
+Factura "0..1" --> "0..1" DocumentoOrigen : origen contable
+PagoCliente "0..1" --> "0..1" DocumentoOrigen : origen contable
+MovimientoInventario "0..1" --> "0..1" DocumentoOrigen : origen contable
+Nomina "0..1" --> "0..1" DocumentoOrigen : origen contable
+@enduml

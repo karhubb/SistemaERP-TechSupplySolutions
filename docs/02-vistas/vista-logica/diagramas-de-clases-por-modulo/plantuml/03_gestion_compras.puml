@@ -1,0 +1,109 @@
+@startuml gestion_compras
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam roundcorner 8
+
+title Vista Lógica - Módulo 3: Gestión de Compras
+
+class RequisicionCompra {
+  +id: UUID
+  +folio: String
+  +fecha: DateTime
+  +origen: String
+  +estado: String
+  +departamentoId: UUID
+  +sedeId: UUID
+  +aprobar(usuarioId: UUID): void
+  +rechazar(motivo: String): void
+}
+
+class DetalleRequisicion {
+  +id: UUID
+  +productoId: UUID
+  +cantidadSolicitada: Integer
+}
+
+class OrdenCompra {
+  +id: UUID
+  +folio: String
+  +fechaEmision: DateTime
+  +fechaEntregaEsperada: Date
+  +total: Decimal
+  +estado: String
+  +generarPDF(): Bytes
+  +enviarProveedor(): void
+}
+
+class DetalleOrdenCompra {
+  +id: UUID
+  +productoId: UUID
+  +cantidad: Integer
+  +precioUnitario: Decimal
+  +subtotal: Decimal
+}
+
+class RecepcionBienes {
+  +id: UUID
+  +documentoOrigenId: UUID
+  +folio: String
+  +fechaRecepcion: DateTime
+  +estadoCalidad: String
+  +observaciones: String
+  +validarContraOrden(): Boolean
+  +confirmarRecepcion(): void
+}
+
+class DevolucionProveedor {
+  +id: UUID
+  +documentoOrigenId: UUID
+  +folio: String
+  +fecha: DateTime
+  +motivo: String
+  +montoTotal: Decimal
+}
+
+class CuentaPorPagar {
+  +id: UUID
+  +monto: Decimal
+  +saldoPendiente: Decimal
+  +fechaVencimiento: Date
+  +estado: String
+  +registrarPago(monto: Decimal): void
+}
+
+class HistorialPrecioProveedor {
+  +id: UUID
+  +proveedorId: UUID
+  +productoId: UUID
+  +precio: Decimal
+  +fechaVigencia: Date
+}
+
+RequisicionCompra "1" *-- "1..*" DetalleRequisicion
+RequisicionCompra "1" --> "0..1" OrdenCompra : genera >
+OrdenCompra "1" *-- "1..*" DetalleOrdenCompra
+OrdenCompra "1" -- "0..*" RecepcionBienes : recibe >
+class DetalleRecepcion {
+  +id: UUID
+  +detalleOrdenCompraId: UUID
+  +cantidadRecibida: Integer
+  +cantidadAceptada: Integer
+  +cantidadRechazada: Integer
+  +precioVerificado: Decimal
+  +estadoCalidad: String
+}
+
+class DetalleDevolucion {
+  +id: UUID
+  +detalleRecepcionId: UUID
+  +cantidad: Integer
+  +monto: Decimal
+}
+
+RecepcionBienes "1" *-- "1..*" DetalleRecepcion
+DetalleOrdenCompra "1" -- "0..*" DetalleRecepcion
+RecepcionBienes "1" -- "0..*" DevolucionProveedor : origina >
+DevolucionProveedor "1" *-- "1..*" DetalleDevolucion
+DetalleRecepcion "1" -- "0..*" DetalleDevolucion
+RecepcionBienes "1" --> "0..1" CuentaPorPagar : genera >
+@enduml

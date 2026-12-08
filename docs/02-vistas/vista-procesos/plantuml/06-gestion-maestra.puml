@@ -1,0 +1,38 @@
+@startuml gestion-maestra
+skinparam shadowing false
+skinparam roundcorner 8
+
+title Vista de Procesos - Gestión Maestra con Componentes Reutilizables
+
+actor "Administrador / Almacén" as ADM
+participant "UI Catálogos\n(React)" as UI
+participant "Controller\nMaestra" as CTRL
+participant "Buscador y\nPaginador" as BUS
+participant "Servicio\nProductos" as SVC
+participant "Bitácora\nAuditoría" as AUD
+database "Supabase\n(PostgreSQL)" as DB
+
+== Consulta parametrizada ==
+ADM -> UI : Busca productos (texto, línea, página)
+UI -> CTRL : GET /api/v1/productos?q=...&page=0&size=20
+CTRL -> BUS : ejecutarConsultaPaginada(filtros, pageable)
+BUS -> DB : SELECT * FROM producto WHERE ... LIMIT 20
+DB --> BUS : paginaProductos, totalElementos
+BUS --> CTRL : PageResponse<ProductoDTO>
+CTRL --> UI : 200 OK (Tabla paginada)
+
+== Actualización de SKU con auditoría ==
+ADM -> UI : Modifica precioVenta o stockMinimo de SKU
+UI -> CTRL : PUT /api/v1/productos/{id}
+CTRL -> SVC : actualizarProducto(id, dto, principalAutenticado)
+activate SVC
+SVC -> DB : BEGIN TRANSACTION (@Transactional)
+SVC -> DB : SELECT estadoAnterior FROM producto WHERE id = :id FOR UPDATE
+SVC -> DB : UPDATE producto SET ... WHERE id = :id
+SVC -> AUD : registrarCambio("Producto", id, antes, despues, usuarioId)
+AUD -> DB : INSERT INTO bitacora_auditoria
+SVC -> DB : COMMIT
+SVC --> CTRL : Producto actualizado
+deactivate SVC
+CTRL --> UI : 200 OK
+@enduml

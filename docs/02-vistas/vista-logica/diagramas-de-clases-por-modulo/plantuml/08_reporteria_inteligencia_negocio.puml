@@ -1,0 +1,39 @@
+@startuml reporteria_inteligencia_negocio
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam roundcorner 8
+
+title Vista Lógica - Módulo 8: Reportería e Inteligencia de Negocio
+
+class ServicioReporteriaBI {
+  +generarDashboardEjecutivo(sedeId: UUID): DashboardKPI
+  +ejecutarReporteParametrizable(filtros: FiltroReporte): DatosReporte
+  +calcularRentabilidadPorCliente(periodo: String): List
+  +calcularMargenOperativo(lineaId: UUID): Decimal
+}
+
+class FiltroReporte {
+  +fechaInicio: Date
+  +fechaFin: Date
+  +sedeId: UUID
+  +departamento: String
+  +categoriaId: UUID
+}
+
+class DashboardKPI {
+  +ventasDia: Decimal
+  +ventasMes: Decimal
+  +valorInventario: Decimal
+  +alertasStockBajo: Integer
+  +margenPromedio: Decimal
+}
+
+class ExportadorDocumentos {
+  +exportarPDF(datos: DatosReporte): Bytes
+  +exportarCSV(datos: DatosReporte): Bytes
+}
+
+ServicioReporteriaBI ..> FiltroReporte : usa
+ServicioReporteriaBI ..> DashboardKPI : construye
+ServicioReporteriaBI ..> ExportadorDocumentos : delega
+@enduml

@@ -1,0 +1,74 @@
+@startuml gestion_rrhh
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam roundcorner 8
+
+title Vista Lógica - Módulo 7: Recursos Humanos
+
+class Empleado {
+  +id: UUID
+  +numeroEmpleado: String
+  +nombreCompleto: String
+  +sedeId: UUID
+  +departamentoId: UUID
+  +fechaIngreso: Date
+  +diasVacacionesDisponibles: Integer
+}
+
+class RegistroAsistencia {
+  +id: UUID
+  +fecha: Date
+  +horaEntrada: Time
+  +horaSalida: Time
+  +tipoIncidencia: String
+  +registrarMarca(): void
+}
+
+class SolicitudVacaciones {
+  +id: UUID
+  +fechaInicio: Date
+  +fechaFin: Date
+  +diasSolicitados: Integer
+  +estado: String
+  +aprobar(): void
+  +rechazar(): void
+}
+
+class Nomina {
+  +id: UUID
+  +documentoOrigenId: UUID
+  +periodoInicio: Date
+  +periodoFin: Date
+  +fechaPago: Date
+  +totalPercepciones: Decimal
+  +totalDeducciones: Decimal
+  +estado: String
+  +totalNeto: Decimal
+  +calcularPeriodo(): void
+  +confirmar(): void
+}
+
+class DetalleNomina {
+  +id: UUID
+  +empleadoId: UUID
+  +sueldoBruto: Decimal
+  +deducciones: Decimal
+  +netoAPagar: Decimal
+}
+
+class HistorialLaboral {
+  +id: UUID
+  +puesto: String
+  +tipoContrato: String
+  +departamentoId: UUID
+  +salarioBase: Decimal
+  +fechaInicioVigencia: Date
+  +fechaFinVigencia: Date
+}
+
+Empleado "1" *-- "1..*" HistorialLaboral : historial >
+Empleado "1" -- "0..*" RegistroAsistencia : registra >
+Empleado "1" -- "0..*" SolicitudVacaciones : solicita >
+Nomina "1" *-- "1..*" DetalleNomina
+Empleado "1" -- "0..*" DetalleNomina : percibe >
+@enduml

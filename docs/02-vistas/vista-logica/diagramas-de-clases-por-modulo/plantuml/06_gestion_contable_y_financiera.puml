@@ -1,0 +1,79 @@
+@startuml gestion_contable_y_financiera
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam roundcorner 8
+
+title Vista Lógica - Módulo 6: Gestión Contable y Financiera
+
+class CuentaContable {
+  +id: UUID
+  +codigo: String
+  +nombre: String
+  +tipo: String
+  +naturaleza: String
+  +nivel: Integer
+  +saldoActual: Decimal
+  +obtenerSaldo(): Decimal
+}
+
+class DocumentoOrigen {
+  +id: UUID
+  +tipoDocumento: String
+  +folioExterno: String
+  +claveEvento: String
+  +fechaEvento: DateTime
+}
+
+class AsientoContable {
+  +id: UUID
+  +numeroPoliza: String
+  +fecha: DateTime
+  +concepto: String
+  +documentoOrigenId: UUID
+  +esAutomatico: Boolean
+  +validarPartidaDoble(): Boolean
+}
+
+class DetalleAsiento {
+  +id: UUID
+  +cuentaId: UUID
+  +debe: Decimal
+  +haber: Decimal
+  +descripcion: String
+}
+
+class PresupuestoDepartamento {
+  +id: UUID
+  +departamentoId: UUID
+  +periodo: String
+  +montoAsignado: Decimal
+  +montoComprometido: Decimal
+  +montoEjercido: Decimal
+  +validarDisponibilidad(monto: Decimal): Boolean
+}
+
+class ReporteFinanciero {
+  +tipo: String
+  +fechaInicio: Date
+  +fechaFin: Date
+  +generarBalancePrueba(): JSON
+  +generarEstadoResultados(): JSON
+  +generarBalanceGeneral(): JSON
+  +generarFlujoCaja(): JSON
+}
+
+class ReporteFiscalSAT {
+  +periodo: String
+  +ivaTrasladado: Decimal
+  +ivaAcreditable: Decimal
+  +retenciones: Decimal
+  +exportarDeclaracion(): Bytes
+}
+
+CuentaContable "0..*" --> "0..1" CuentaContable : cuenta padre
+DocumentoOrigen "1" -- "0..*" AsientoContable : origina >
+AsientoContable "1" *-- "2..*" DetalleAsiento
+DetalleAsiento "0..*" --> "1" CuentaContable : afecta >
+AsientoContable ..> ReporteFinanciero : alimenta >
+AsientoContable ..> ReporteFiscalSAT : consolida >
+@enduml

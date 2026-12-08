@@ -1,0 +1,47 @@
+@startuml paquetes_de_dominio
+left to right direction
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam packageStyle folder
+
+title Diagrama de Paquetes - Dependencias entre Módulos del Dominio
+
+package "Seguridad" as P_SEG
+package "Gestión Maestra" as P_MAE
+package "Componentes Reutilizables\n(Búsqueda, Paginación, PDF, Auditoría)" as P_CORE
+package "Inventario" as P_INV
+package "Compras" as P_COM
+package "Ventas y Portal" as P_VEN
+package "Recursos Humanos" as P_RHH
+package "Contabilidad y Finanzas" as P_CON
+package "Reportería BI" as P_REP
+
+P_COM ..> P_MAE : <<use>>
+P_COM ..> P_INV : <<use>>
+P_COM ..> P_CON : <<use>>
+P_COM ..> P_CORE : <<use>>
+
+P_INV ..> P_MAE : <<use>>
+P_INV ..> P_CON : <<use>>
+P_INV ..> P_CORE : <<use>>
+
+P_VEN ..> P_MAE : <<use>>
+P_VEN ..> P_INV : <<use>>
+P_VEN ..> P_CON : <<use>>
+P_VEN ..> P_CORE : <<use>>
+
+P_RHH ..> P_MAE : <<use>>
+P_RHH ..> P_CON : <<use>>
+P_RHH ..> P_CORE : <<use>>
+
+P_CON ..> P_CORE : <<use>>
+
+P_REP ..> P_COM : <<use>>
+P_REP ..> P_INV : <<use>>
+P_REP ..> P_VEN : <<use>>
+P_REP ..> P_CON : <<use>>
+P_REP ..> P_RHH : <<use>>
+P_REP ..> P_CORE : <<use>>
+
+P_SEG ..> P_CORE : <<use>>
+@enduml
