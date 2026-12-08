@@ -1,0 +1,39 @@
+@startuml gestion_compras
+title Proceso TO-BE: Gestión de Compras
+
+|Sistema / Inventario|
+start
+:Detectar stock bajo umbral mínimo;
+:Generar requisición automática (UC-11);
+
+|Gerente de Compras|
+:Revisar requisición (manual o automática);
+:Consultar presupuesto departamental (UC-43);
+if (¿Presupuesto aprobado?) then (Sí)
+  :Aprobar requisición (UC-12);
+  :Consultar catálogo e histórico de proveedores (UC-14);
+  :Generar Orden de Compra trazable (UC-13);
+else (No)
+  :Rechazar o ajustar requisición;
+  stop
+endif
+
+|Encargado de Almacén|
+:Recibir mercancía física;
+:Verificar cantidad, calidad y precio vs. OC (UC-15);
+if (¿Cumple con la orden?) then (Sí)
+  :Confirmar recepción en ERP;
+else (No)
+  :Registrar devolución a proveedor (UC-16);
+  stop
+endif
+
+|Sistema ERP (Automático)|
+fork
+  :Aumentar existencias en Inventario (UC-19);
+fork again
+  :Generar Cuenta por Pagar (UC-17);
+  :Crear asiento contable automático (UC-37);
+end fork
+stop
+@enduml

@@ -1,0 +1,32 @@
+@startuml gestion_inventario
+title Proceso TO-BE: Gestión de Inventario y Almacén
+
+|Encargado de Almacén|
+start
+:Seleccionar operación (Entrada / Salida / Conteo);
+:Escanear código de barras SKU (UC-23);
+
+|Sistema ERP|
+:Identificar SKU único y ubicación en almacén;
+if (¿Tipo de operación?) then (Entrada / Salida)
+  :Registrar movimiento en tiempo real (UC-19 / UC-20);
+  :Actualizar stock disponible (UC-18);
+else (Conteo Cíclico)
+  :Comparar conteo físico vs. stock teórico (UC-22);
+  if (¿Existe diferencia?) then (Sí)
+    |Encargado de Almacén|
+    :Ingresar justificación del ajuste;
+    |Sistema ERP|
+    :Registrar ajuste auditado (UC-21 / UC-04);
+  else (No)
+    :Cerrar conteo sin diferencias;
+  endif
+endif
+
+:Evaluar umbrales de stock y antigüedad;
+if (¿Stock bajo u obsoleto?) then (Sí)
+  :Emitir alerta automática (UC-24);
+endif
+:Actualizar métricas ABC y rotación (UC-25 / UC-26);
+stop
+@enduml

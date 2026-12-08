@@ -1,0 +1,25 @@
+@startuml gestion_recursos_humanos
+title Proceso TO-BE: Recursos Humanos y Nómina Integrada
+
+|Empleado|
+start
+:Registrar asistencia diaria (UC-47);
+if (¿Solicita vacaciones?) then (Sí)
+  :Enviar solicitud de vacaciones (UC-48);
+  |Gerente de RRHH|
+  :Validar saldo y aprobar solicitud;
+endif
+
+|Gerente de RRHH|
+:Mantener historial y salario en expediente digital (UC-46);
+:Ejecutar cálculo de nómina del periodo (UC-49);
+
+|Sistema ERP (Automático)|
+:Consolidar asistencias, vacaciones y salario;
+fork
+  :Generar asiento contable de nómina (UC-37);
+fork again
+  :Actualizar reporte de costos por departamento (UC-50);
+end fork
+stop
+@enduml

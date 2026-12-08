@@ -1,0 +1,33 @@
+@startuml gestion_ventas_pedidos
+title Proceso TO-BE: Gestión de Ventas y Portal de Clientes
+
+|Cliente / Vendedor|
+start
+:Crear pedido en Portal Web (UC-27) o Cotización (UC-28);
+
+|Sistema ERP|
+:Validar stock disponible en tiempo real (UC-18);
+:Validar límite de crédito del cliente (UC-31);
+if (¿Stock y crédito válidos?) then (Sí)
+  :Calcular impuestos, descuentos y comisiones (UC-30);
+  :Confirmar Orden de Venta (UC-29);
+  :Generar Remisión y Factura (UC-32);
+  fork
+    :Descontar stock en Inventario (UC-20);
+  fork again
+    :Generar asiento contable automático (UC-37);
+  end fork
+else (No)
+  :Notificar falta de stock o límite excedido;
+  stop
+endif
+
+|Almacén / Transportista|
+:Preparar despacho y asignar guía de envío;
+:Actualizar estatus de rastreo (UC-35);
+
+|Cliente / Contabilidad|
+:Consultar envío e historial en Portal (UC-34 / UC-35);
+:Registrar pago y liberar crédito (UC-33);
+stop
+@enduml

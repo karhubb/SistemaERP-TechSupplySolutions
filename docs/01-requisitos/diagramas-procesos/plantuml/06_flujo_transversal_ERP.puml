@@ -1,0 +1,27 @@
+@startuml flujo_transversal_ERP
+title Flujo Transversal Integrado del ERP - TechSupply Solutions
+
+|Compras|
+start
+:Requisición / Orden de Compra;
+
+|Almacén / Inventario|
+:Recepción verificada (Código de barras);
+:Actualización de Stock (SKU Único);
+
+|Ventas / Portal Clientes|
+:Pedido en línea u Orden de Venta;
+:Validación de Stock y Crédito;
+:Despacho, Remisión y Factura;
+
+|Contabilidad y Finanzas|
+:Asientos Automáticos (CxP, CxC, Inventario);
+:Estados Financieros y Reportes SAT;
+
+|RRHH|
+:Nómina e Incidencias -> Asiento Contable;
+
+|Dirección / BI|
+:Dashboards en Tiempo Real, ABC y Márgenes;
+stop
+@enduml
