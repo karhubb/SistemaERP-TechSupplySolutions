@@ -1,0 +1,87 @@
+@startuml reabastecimiento-automatico
+skinparam shadowing false
+skinparam roundcorner 8
+
+title Vista de Procesos - Abastecimiento Automático y Recepción ACID
+
+participant "Temporizador\n(Scheduler)" as CRON
+participant "Control\nInventario" as INV
+participant "Motor\nCompras" as COM
+participant "Control\nPresupuesto" as PRE
+actor "Gerente\nCompras" as GC
+actor "Encargado\nAlmacén" as ALM
+participant "Motor\nContable" as CON
+database "Supabase\n(PostgreSQL ACID)" as DB
+
+== Proceso en segundo plano: Detección de punto de reorden ==
+CRON -> INV : ejecutarVerificacionUmbrales()
+activate INV
+INV -> DB : consultarSKUsBajoMinimoSinReqAbierta()
+DB --> INV : listaSKUsCriticos[]
+loop Por cada SKU sin requisición u OC pendiente
+  INV -> COM : generarRequisicionAutomatica(sku, cantidadSugerida)
+  activate COM
+  COM -> DB : BEGIN; bloquear stock SKU/almacén
+  COM -> DB : revalidar umbral y solicitudes/OC pendientes
+  alt Sigue siendo necesario
+    COM -> DB : INSERT RequisicionCompra + auditoría
+  end
+  COM -> DB : COMMIT
+  deactivate COM
+end
+deactivate INV
+
+== Aprobación y Emisión de Orden ==
+GC -> COM : aprobarRequisicion(reqId)
+activate COM
+COM -> DB : BEGIN TRANSACTION (@Transactional)
+COM -> DB : bloquear requisición y validar estado
+COM -> PRE : validarYReservarPresupuesto(depto, monto)
+PRE -> DB : bloquear fila presupuestaria y calcular disponible
+alt Presupuesto suficiente
+  PRE -> DB : UPDATE Presupuesto (comprometido += monto)
+  PRE --> COM : Aprobado
+  COM -> DB : UPDATE requisición (APROBADA) + auditoría
+  COM -> DB : INSERT OrdenCompra (estado=EMITIDA) + auditoría
+  COM -> DB : COMMIT
+  COM --> GC : Orden de Compra generada
+else Presupuesto insuficiente
+  PRE --> COM : Rechazado por límite
+  COM -> DB : ROLLBACK
+  COM --> GC : 409 Conflict (Presupuesto excedido)
+end
+deactivate COM
+
+== Sincronización Transaccional en Recepción (Secuencial en @Transactional) ==
+ALM -> COM : confirmarRecepcion(ocId, items[], idempotencyKey)
+activate COM
+COM -> DB : BEGIN TRANSACTION (@Transactional)
+COM -> DB : reclamar clave única (actor, operación, clave, hash)
+alt Reintento idéntico ya confirmado
+  COM -> DB : recuperar resultado; COMMIT
+  COM --> ALM : resultado original
+else Clave reutilizada con datos distintos
+  COM -> DB : ROLLBACK
+  COM --> ALM : 409 Conflict
+else Nueva operación
+COM -> DB : bloquear OC y partidas; validar pendientes
+COM -> DB : registrar inspección por partida y discrepancias
+alt Hay unidades aceptadas válidas
+  COM -> DB : INSERT RecepcionBienes + DetalleRecepcion[]
+  COM -> INV : sumarStockPorRecepcion(itemsAceptados[])
+  INV -> DB : UPDATE StockAlmacen + INSERT MovimientoInventario (ENTRADA)
+  COM -> CON : generarCxPyPoliza(recepcionId, montoAceptado)
+  CON -> DB : INSERT CuentaPorPagar + AsientoContable + DetalleAsiento
+  COM -> DB : UPDATE OrdenCompra (PARCIALMENTE_RECIBIDA / RECIBIDA)
+  COM -> DB : convertir presupuesto comprometido en ejercido por monto aceptado
+  COM -> DB : INSERT auditoría + guardar resultado idempotente
+  COM -> DB : COMMIT
+  COM --> ALM : 201 Created (Aceptadas y rechazadas registradas)
+else Ninguna unidad aceptada
+  COM -> DB : guardar rechazo/discrepancia + auditoría + resultado
+  COM -> DB : COMMIT (sin stock ni CxP)
+  COM --> ALM : 201 Created (Inspección registrada)
+end
+end
+deactivate COM
+@enduml

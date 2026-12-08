@@ -1,0 +1,79 @@
+@startuml pedido-reserva-facturacion
+skinparam shadowing false
+skinparam roundcorner 8
+
+title Vista de Procesos - Venta: Reserva Concurrencia, Despacho y Facturación
+
+actor "Cliente\n(Portal Web)" as CLI
+actor "Encargado\nAlmacén" as ALM
+participant "API Ventas\n(Spring Boot)" as VEN
+participant "Control\nInventario" as INV
+participant "Gestión\nCrédito" as CRE
+participant "Motor\nContable" as CON
+participant "Generador\nJasperPDF" as PDF
+participant "Cola / API\nTransportista" as TRA
+database "Supabase\n(PostgreSQL)" as DB
+
+== Transacción 1: Confirmación y Reserva ==
+CLI -> VEN : Confirmar pedido (almacenId, items[], claveIdempotencia)
+VEN -> VEN : obtener cliente autorizado del principal
+activate VEN
+VEN -> VEN : calcularSubtotal_IVA_Descuentos_Comision()
+VEN -> DB : BEGIN TRANSACTION (@Transactional)
+VEN -> DB : reclamar clave idempotente; devolver resultado previo si existe
+VEN -> INV : bloquearYValidarStock(almacenId, items[])
+activate INV
+INV -> DB : SELECT * FROM stock_almacen\nWHERE almacen_id = :almacenId AND producto_id IN (:productos)\nORDER BY producto_id FOR UPDATE
+DB --> INV : filas bloqueadas; comprobar que existen todos los SKU
+
+alt Stock disponible >= cantidad solicitada
+  INV --> VEN : Stock disponible
+  VEN -> CRE : bloquearYValidarCredito(clienteId, total)
+  CRE -> DB : SELECT * FROM cliente WHERE id = :clienteId FOR UPDATE
+  alt Venta a crédito con disponible >= total
+    CRE -> DB : UPDATE cliente SET credito_comprometido += total
+    CRE --> VEN : Crédito comprometido
+    VEN -> DB : INSERT OrdenVenta (CONFIRMADA) + DetalleOrdenVenta[]
+    VEN -> INV : reservarExistencias(items[])
+    INV -> DB : UPDATE stock_almacen (reservado += n) + INSERT ReservaInventario
+    VEN -> DB : INSERT auditoría + guardar resultado idempotente
+    VEN -> DB : COMMIT
+    VEN --> CLI : 201 Created (Orden confirmada y stock reservado)
+  else Límite de crédito excedido
+    CRE --> VEN : Crédito insuficiente
+    VEN -> DB : ROLLBACK
+    VEN --> CLI : 409 Conflict (Crédito insuficiente)
+  end
+else Stock insuficiente
+  INV --> VEN : Existencias insuficientes
+  VEN -> DB : ROLLBACK
+  VEN --> CLI : 409 Conflict (Existencias agotadas)
+end
+deactivate INV
+deactivate VEN
+
+== Transacción 2: Despacho en Almacén y Facturación ==
+ALM -> VEN : Confirmar despacho de OrdenVenta (ordenId)
+activate VEN
+VEN -> DB : BEGIN TRANSACTION (@Transactional)
+VEN -> DB : bloquear orden; validar CONFIRMADA / EN_PREPARACION
+VEN -> DB : reclamar clave idempotente; verificar reservas activas
+VEN -> INV : registrarSalidaFisicaYLiberarReserva(ordenId)
+INV -> DB : UPDATE stock_almacen (fisica -= n, reservado -= n)\n+ UPDATE ReservaInventario (DESPACHADA)\n+ INSERT MovimientoInventario (SALIDA)
+VEN -> DB : INSERT Remision + Factura
+VEN -> CRE : convertirCreditoComprometidoASaldo(clienteId, total)
+CRE -> DB : UPDATE cliente (comprometido -= total, saldo_actual += total)
+VEN -> CON : generarPolizaVenta(facturaId, subtotal, iva)
+CON -> DB : INSERT AsientoContable + DetalleAsiento[]
+VEN -> DB : UPDATE OrdenVenta (DESPACHADA) + auditoría
+VEN -> DB : INSERT tareas pendientes PDF/guía + resultado idempotente
+VEN -> DB : COMMIT
+VEN --> ALM : 200 OK (Despacho confirmado; documentos pendientes de render)
+== Tareas Post-Commit recuperables ==
+VEN -> DB : reclamar tareas pendientes con lease
+VEN -> PDF : generarFacturaYRemisionPDF(facturaId)
+PDF --> VEN : documentosPDF
+VEN -> TRA : solicitar guía con referencia estable
+VEN -> DB : persistir resultados o programar reintento
+deactivate VEN
+@enduml

@@ -1,0 +1,43 @@
+@startuml procesamiento-nomina
+skinparam shadowing false
+skinparam roundcorner 8
+
+title Vista de Procesos - Nómina Integrada y Consolidación Fiscal
+
+actor "Gerente\nRRHH" as RRHH
+participant "API RRHH" as API_RH
+participant "Motor\nContable" as CON
+participant "Módulo\nFiscal SAT" as SAT
+database "Supabase\n(PostgreSQL)" as DB
+
+RRHH -> API_RH : Calcular nómina del periodo (inicio, fin)
+activate API_RH
+API_RH -> DB : consultarEmpleadosActivos()
+API_RH -> DB : consultarAsistenciasYVacaciones(inicio, fin)
+DB --> API_RH : incidencias[]
+
+API_RH -> API_RH : calcularPercepcionesYDeducciones()
+API_RH -> DB : BEGIN TRANSACTION (@Transactional)
+API_RH -> DB : INSERT Nomina (BORRADOR) + DetalleNomina[]
+API_RH -> DB : COMMIT
+API_RH --> RRHH : Borrador para revisión
+RRHH -> API_RH : Confirmar nómina revisada
+API_RH -> DB : BEGIN; bloquear nómina y validar periodo/estado
+API_RH -> DB : UPDATE Nomina (CONFIRMADA) + auditoría
+API_RH -> CON : generarPolizaNomina(nominaId, totalPorDepto[])
+activate CON
+CON -> DB : INSERT AsientoContable (Gastos de Personal vs Obligaciones por pagar/Retenciones)
+deactivate CON
+API_RH -> DB : COMMIT
+API_RH --> RRHH : 201 Created (Nómina procesada y contabilizada)
+deactivate API_RH
+
+== Cierre de periodo fiscal ==
+actor "Contador" as CONT
+CONT -> SAT : generarReporteFiscalMensual(mes, anio)
+activate SAT
+SAT -> DB : consolidarAsientosIVA_y_Retenciones(mes, anio)
+DB --> SAT : ivaTrasladado, ivaAcreditable, retencionesISR
+SAT --> CONT : Reporte SAT listo para descarga (PDF / CSV)
+deactivate SAT
+@enduml

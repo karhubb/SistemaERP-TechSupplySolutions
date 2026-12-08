@@ -1,0 +1,53 @@
+@startuml seguridad-y-control-de-acceso
+skinparam shadowing false
+skinparam roundcorner 8
+
+title Vista de Procesos - Autenticación JWT y Autorización RBAC
+
+actor "Usuario / Cliente" as U
+participant "Frontend\n(React SPA)" as FE
+participant "API REST\n(Spring Boot)" as API
+participant "Servicio\nSeguridad" as SEC
+database "Supabase\n(PostgreSQL)" as DB
+
+U -> FE : Ingresa credenciales (usuario, password)
+FE -> API : POST /api/v1/auth/login
+activate API
+API -> SEC : validarCredenciales(usuario, password)
+activate SEC
+SEC -> DB : consultarUsuarioYRoles(usuario)
+DB --> SEC : hashPassword, roles[], permisos[]
+
+SEC -> SEC : verificar hash y usuario activo
+alt Credenciales válidas
+  SEC -> SEC : generarTokenJWT(userId, roles, exp)
+  SEC -> DB : registrarAccesoBitacora(LOGIN_OK)
+  SEC --> API : 200 OK { access_token, rol }
+  API --> FE : Token JWT + perfil
+  FE --> U : Redirige a Dashboard según rol
+else Credenciales inválidas
+  SEC -> DB : registrarAccesoBitacora(LOGIN_FAIL)
+  SEC --> API : 401 Unauthorized
+  API --> FE : Error de autenticación
+  FE --> U : Muestra mensaje de error
+end
+deactivate SEC
+deactivate API
+
+== Petición a recurso protegido ==
+
+U -> FE : Solicita operación (ej. Aprobar OC)
+FE -> API : POST /api/v1/compras/aprobar\n[Authorization: Bearer JWT]
+activate API
+API -> SEC : validarJWTyPermisoYPropiedad(JWT, "compras:aprobar")
+alt Token válido y permiso concedido
+  SEC --> API : Autorizado (userId, scope)
+  API -> API : Ejecuta caso de uso en Capa Negocio
+  API --> FE : 200 OK (Resultado)
+else Token inválido o expirado
+  API --> FE : 401 Unauthorized
+else Permiso o propiedad del registro insuficiente
+  API --> FE : 403 Forbidden
+end
+deactivate API
+@enduml

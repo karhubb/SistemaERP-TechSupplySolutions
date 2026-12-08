@@ -1,0 +1,53 @@
+@startuml conteo-ciclico
+skinparam shadowing false
+skinparam roundcorner 8
+
+title Vista de Procesos - Conteo Cíclico con Código de Barras y Ajuste Contable
+
+actor "Encargado\nAlmacén" as ALM
+participant "Lector Código\nde Barras" as BAR
+participant "UI Almacén" as UI
+participant "API\nInventario" as INV
+participant "Motor\nContable" as CON
+participant "Bitácora\nAuditoría" as AUD
+database "Supabase\n(PostgreSQL)" as DB
+
+ALM -> UI : Iniciar conteo cíclico (almacenId)
+loop Por cada producto en anaquel
+  ALM -> BAR : Escanear etiqueta SKU
+  BAR -> UI : Envía código de barras (HID)
+  UI -> INV : buscarSKU(codigoBarras)
+  INV -> DB : SELECT Producto y StockTeorico
+  DB --> INV : datosSKU, stockTeorico
+  INV --> UI : Muestra producto para conteo
+  ALM -> UI : Ingresa cantidad física contada
+end
+
+ALM -> UI : Finalizar conteo cíclico
+UI -> INV : cerrarConteo(detallesConteo[])
+activate INV
+INV -> INV : compararFisicoVsTeorico()
+
+alt Existen diferencias
+  INV --> UI : Solicita motivo de ajuste obligatorio
+  ALM -> UI : Ingresa justificación
+  UI -> INV : confirmarAjuste(conteoId, motivo)
+  INV -> INV : validar permiso del principal autenticado
+  INV -> DB : BEGIN TRANSACTION (@Transactional)
+  INV -> DB : bloquear conteo y stock; verificar versión desde conteo
+  INV -> DB : UPDATE StockAlmacen + INSERT MovimientoInventario (AJUSTE)
+  INV -> DB : UPDATE ConteoCiclico (CERRADO)
+  opt Ajuste con impacto financiero
+    INV -> CON : generarPolizaAjusteInventario(diferenciaValorada)
+    CON -> DB : INSERT DocumentoOrigen + AsientoContable + DetalleAsiento
+  end
+  INV -> AUD : registrarAuditoria(entidad="Stock", antes, despues, motivo)
+  AUD -> DB : INSERT BitacoraAuditoria
+  INV -> DB : COMMIT
+  INV --> UI : 200 OK (Conteo cerrado, ajuste auditado y contabilizado)
+else Sin diferencias
+  INV -> DB : UPDATE ConteoCiclico (estado=CUADRADO)
+  INV --> UI : 200 OK (Conteo cerrado sin ajustes)
+end
+deactivate INV
+@enduml
