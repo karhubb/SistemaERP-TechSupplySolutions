@@ -4,7 +4,11 @@ title Proceso TO-BE: Gestión de Compras
 |Sistema / Inventario|
 start
 :Detectar stock bajo umbral mínimo;
-:Generar requisición automática (UC-11);
+if (¿Sin requisición activa ni OC pendiente?) then (Sí)
+  :Generar requisición automática (UC-11);
+else (No)
+  stop
+endif
 
 |Gerente de Compras|
 :Revisar requisición (manual o automática);
@@ -22,18 +26,16 @@ endif
 :Recibir mercancía física;
 :Verificar cantidad, calidad y precio vs. OC (UC-15);
 if (¿Cumple con la orden?) then (Sí)
-  :Confirmar recepción en ERP;
+  :Confirmar unidades aceptadas (total o parcial);
 else (No)
-  :Registrar devolución a proveedor (UC-16);
+  :Registrar rechazo o discrepancia sin afectar stock ni CxP;
   stop
 endif
 
-|Sistema ERP (Automático)|
-fork
-  :Aumentar existencias en Inventario (UC-19);
-fork again
-  :Generar Cuenta por Pagar (UC-17);
-  :Crear asiento contable automático (UC-37);
-end fork
+|Sistema ERP (Transacción ACID)|
+:Aumentar existencias físicas en Inventario (UC-19);
+:Generar Cuenta por Pagar (UC-17);
+:Crear asiento contable automático (UC-37);
+:Actualizar estado de OC y registrar auditoría;
 stop
 @enduml

@@ -6,24 +6,27 @@ start
 :Crear pedido en Portal Web (UC-27) o Cotización (UC-28);
 
 |Sistema ERP|
-:Validar stock disponible en tiempo real (UC-18);
+:Calcular impuestos, descuentos y comisiones (UC-30);
+:Bloquear filas y validar stock disponible (UC-18);
 :Validar límite de crédito del cliente (UC-31);
 if (¿Stock y crédito válidos?) then (Sí)
-  :Calcular impuestos, descuentos y comisiones (UC-30);
-  :Confirmar Orden de Venta (UC-29);
-  :Generar Remisión y Factura (UC-32);
-  fork
-    :Descontar stock en Inventario (UC-20);
-  fork again
-    :Generar asiento contable automático (UC-37);
-  end fork
+  :Confirmar orden, reservar stock y comprometer crédito (UC-29);
+  :Registrar auditoría y commit;
+  |Almacén|
+  :Preparar mercancía y confirmar despacho físico;
+  |Sistema ERP|
+  :Registrar salida física y liberar reserva (UC-20);
+  :Registrar remisión y factura académica (UC-32);
+  :Convertir compromiso en saldo por cobrar;
+  :Generar asiento contable automático (UC-37);
+  :Registrar auditoría y commit;
 else (No)
   :Notificar falta de stock o límite excedido;
   stop
 endif
 
 |Almacén / Transportista|
-:Preparar despacho y asignar guía de envío;
+:Generar PDF y solicitar guía tras commit;
 :Actualizar estatus de rastreo (UC-35);
 
 |Cliente / Contabilidad|

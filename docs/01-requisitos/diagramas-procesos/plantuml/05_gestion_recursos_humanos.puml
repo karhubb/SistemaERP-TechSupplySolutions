@@ -16,10 +16,7 @@ endif
 
 |Sistema ERP (Automático)|
 :Consolidar asistencias, vacaciones y salario;
-fork
-  :Generar asiento contable de nómina (UC-37);
-fork again
-  :Actualizar reporte de costos por departamento (UC-50);
-end fork
+:Confirmar nómina y generar asiento y auditoría en una transacción;
+:Actualizar reporte de costos por departamento (UC-50);
 stop
 @enduml

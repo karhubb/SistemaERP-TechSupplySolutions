@@ -17,7 +17,12 @@ else (Conteo Cíclico)
     |Encargado de Almacén|
     :Ingresar justificación del ajuste;
     |Sistema ERP|
-    :Registrar ajuste auditado (UC-21 / UC-04);
+    :Validar autorización;
+    :Registrar ajuste (UC-21);
+    if (¿Impacto financiero?) then (Sí)
+      :Generar asiento contable (UC-37);
+    endif
+    :Registrar auditoría y confirmar transacción;
   else (No)
     :Cerrar conteo sin diferencias;
   endif
