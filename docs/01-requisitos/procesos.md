@@ -99,12 +99,12 @@ stop
 
 ### 2.4 Comparativa de Mejora
 
-| Criterio                   | Estado Actual (AS-IS)                      | Estado Deseado (TO-BE)                             |
-| -------------------------- | ------------------------------------------ | -------------------------------------------------- |
-| **Origen de requisición**  | Correo electrónico o papel                 | Automática por punto de reorden o digital          |
-| **Selección de proveedor** | Búsqueda manual en archivos                | Catálogo centralizado con histórico de precios     |
-| **Emisión de OC**          | Mecanografiada en Word                     | Generación automática con trazabilidad             |
-| **Recepción e impacto**    | Sin verificación formal ni enlace contable | Validada vs. OC; actualiza stock y CxP al instante |
+| Criterio | Estado Actual (AS-IS) | Estado Deseado (TO-BE) | 
+| ----- | ----- | ----- | 
+| **Origen de requisición** | Correo electrónico o papel | Automática por punto de reorden o digital | 
+| **Selección de proveedor** | Búsqueda manual en archivos | Catálogo centralizado con histórico de precios | 
+| **Emisión de OC** | Mecanografiada en Word | Generación automática con trazabilidad | 
+| **Recepción e impacto** | Sin verificación formal ni enlace contable | Validada vs. OC; actualiza stock y CxP al instante | 
 
 ## 3. Proceso 2: Gestión de Inventario
 
@@ -175,12 +175,12 @@ stop
 
 ### 3.4 Comparativa de Mejora
 
-| Criterio              | Estado Actual (AS-IS)            | Estado Deseado (TO-BE)                           |
-| --------------------- | -------------------------------- | ------------------------------------------------ |
-| **Codificación**      | Múltiples códigos por producto   | SKU único centralizado y multinivel              |
-| **Trazabilidad**      | Papeletas manuales sin historial | Movimientos en tiempo real con código de barras  |
-| **Conteos y ajustes** | Irregulares y sin respaldo       | Conteos cíclicos y ajustes auditados por usuario |
-| **Análisis**          | Inexistente                      | Alertas automáticas, rotación y análisis ABC     |
+| Criterio | Estado Actual (AS-IS) | Estado Deseado (TO-BE) | 
+| ----- | ----- | ----- | 
+| **Codificación** | Múltiples códigos por producto | SKU único centralizado y multinivel | 
+| **Trazabilidad** | Papeletas manuales sin historial | Movimientos en tiempo real con código de barras | 
+| **Conteos y ajustes** | Irregulares y sin respaldo | Conteos cíclicos y ajustes auditados por usuario | 
+| **Análisis** | Inexistente | Alertas automáticas, rotación y análisis ABC | 
 
 ## 4. Proceso 3: Gestión de Ventas y Pedidos
 
@@ -250,12 +250,12 @@ stop
 
 ### 4.4 Comparativa de Mejora
 
-| Criterio                          | Estado Actual (AS-IS)                    | Estado Deseado (TO-BE)                                  |
-| --------------------------------- | ---------------------------------------- | ------------------------------------------------------- |
-| **Captura de pedidos**            | Teléfono o correo electrónico            | Portal de clientes en línea + módulo comercial          |
-| **Validación de stock y crédito** | Llamadas manuales a almacén y cobranza   | Automática y en tiempo real al crear la orden           |
-| **Facturación y cálculos**        | Sistema contable aparte y cálculo manual | Factura, impuestos, descuentos y comisiones automáticos |
-| **Seguimiento de entregas**       | Sin visibilidad para el cliente          | Integración con transportista y consulta en portal      |
+| Criterio | Estado Actual (AS-IS) | Estado Deseado (TO-BE) | 
+| ----- | ----- | ----- | 
+| **Captura de pedidos** | Teléfono o correo electrónico | Portal de clientes en línea + módulo comercial | 
+| **Validación de stock y crédito** | Llamadas manuales a almacén y cobranza | Automática y en tiempo real al crear la orden | 
+| **Facturación y cálculos** | Sistema contable aparte y cálculo manual | Factura, impuestos, descuentos y comisiones automáticos | 
+| **Seguimiento de entregas** | Sin visibilidad para el cliente | Integración con transportista y consulta en portal | 
 
 ## 5. Proceso 4: Gestión Contable y Financiera
 
@@ -308,12 +308,12 @@ stop
 
 ### 5.4 Comparativa de Mejora
 
-| Criterio                 | Estado Actual (AS-IS)                 | Estado Deseado (TO-BE)                              |
-| ------------------------ | ------------------------------------- | --------------------------------------------------- |
-| **Registro de pólizas**  | Manual y días después de la operación | Automático en tiempo real por evento operativo      |
-| **Conciliación**         | Manual y tediosa cada quincena        | Continua y vinculada al documento fuente            |
-| **Reportes financieros** | Quincenales y desactualizados         | Balance de prueba y estados financieros al instante |
-| **Cumplimiento fiscal**  | Cálculo manual de impuestos           | Reportes SAT, IVA y retenciones automatizados       |
+| Criterio | Estado Actual (AS-IS) | Estado Deseado (TO-BE) | 
+| ----- | ----- | ----- | 
+| **Registro de pólizas** | Manual y días después de la operación | Automático en tiempo real por evento operativo | 
+| **Conciliación** | Manual y tediosa cada quincena | Continua y vinculada al documento fuente | 
+| **Reportes financieros** | Quincenales y desactualizados | Balance de prueba y estados financieros al instante | 
+| **Cumplimiento fiscal** | Cálculo manual de impuestos | Reportes SAT, IVA y retenciones automatizados | 
 
 ## 6. Proceso 5: Gestión de Recursos Humanos (Simplificado)
 
@@ -365,12 +365,12 @@ stop
 
 ### 6.4 Comparativa de Mejora
 
-| Criterio                    | Estado Actual (AS-IS)                | Estado Deseado (TO-BE)                          |
-| --------------------------- | ------------------------------------ | ----------------------------------------------- |
-| **Expedientes**             | Carpetas físicas y archivos aislados | Historial digital centralizado                  |
-| **Asistencia y vacaciones** | Hojas de cálculo independientes      | Control unificado con validación de saldos      |
-| **Nómina y contabilidad**   | Cálculo en Excel y envío por correo  | Cálculo automático con asiento contable directo |
-| **Costos laborales**        | Sin desglose por área                | Reporte automático de costos por departamento   |
+| Criterio | Estado Actual (AS-IS) | Estado Deseado (TO-BE) | 
+| ----- | ----- | ----- | 
+| **Expedientes** | Carpetas físicas y archivos aislados | Historial digital centralizado | 
+| **Asistencia y vacaciones** | Hojas de cálculo independientes | Control unificado con validación de saldos | 
+| **Nómina y contabilidad** | Cálculo en Excel y envío por correo | Cálculo automático con asiento contable directo | 
+| **Costos laborales** | Sin desglose por área | Reporte automático de costos por departamento | 
 
 ## 7. Visión Global Integrada (Flujo End-to-End en el ERP)
 
@@ -406,3 +406,6 @@ stop
 @enduml
 
 ```
+## Reglas transversales de ejecución
+
+La nómina se calcula en borrador y se contabiliza al confirmar; el pago es independiente. Los documentos PDF y las solicitudes de guía se procesan después del commit mediante tareas persistentes. Las ventas de contado y devoluciones ya pagadas requieren validación adicional.
