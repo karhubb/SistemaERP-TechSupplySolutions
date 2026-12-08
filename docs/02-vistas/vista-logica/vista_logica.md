@@ -4,7 +4,7 @@
 
 **Fase:** Fase 1 — Análisis y Diseño Arquitectónico (Modelo 4+1)
 
-**Documento:** Vista Lógica (`vista-logica.md`)
+**Documento:** Vista Lógica (`vista_logica.md`)
 
 ## 1. Enfoque de Modelado
 
@@ -20,8 +20,8 @@ Para mantener la legibilidad en **PlantText**, este documento divide la vista en
 
 ### 2.1 Módulo 1: Seguridad y Control de Acceso
 
-```
-@startuml
+```plantuml
+@startuml seguridad-y-control-de-acceso
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam roundcorner 8
@@ -65,9 +65,26 @@ class BitacoraAuditoria {
   +registrarCambio(): void
 }
 
+class Empleado <<Referencia M7>> {
+  +id: UUID
+  +numeroEmpleado: String
+  +nombreCompleto: String
+  +sedeId: UUID
+  +departamentoId: UUID
+}
+
+class Cliente <<Referencia M2>> {
+  +id: UUID
+  +rfc: String
+  +razonSocial: String
+  +email: String
+}
+
 Usuario "0..*" -- "1..*" Rol : posee >
 Rol "0..*" -- "1..*" Permiso : contiene >
-Usuario "1" -- "0..*" BitacoraAuditoria : genera >
+Usuario "0..1" -- "0..*" BitacoraAuditoria : genera >
+Usuario "0..1" -- "0..1" Empleado : autentica >
+Usuario "0..*" -- "0..1" Cliente : accede portal >
 @enduml
 
 
@@ -76,15 +93,15 @@ Usuario "1" -- "0..*" BitacoraAuditoria : genera >
 
 ### 2.2 Módulo 2: Gestión Maestra (Catálogos)
 
-```
-@startuml
+```plantuml
+@startuml catalogos
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam roundcorner 8
 
 title Vista Lógica - Módulo 2: Gestión Maestra (Catálogos)
 
-class Producto {
+class Producto {  
   +id: UUID
   +sku: String
   +codigoBarras: String
@@ -124,15 +141,30 @@ class Cliente {
   +direccionEntrega: String
   +limiteCredito: Decimal
   +saldoActual: Decimal
+  +creditoComprometido: Decimal
+  +consultarCreditoDisponible(): Decimal
   +diasCredito: Integer
   +tieneCreditoDisponible(monto: Decimal): Boolean
+}
+
+class Sede {
+  +id: UUID
+  +nombre: String
+  +tipo: String
+  +direccion: String
+}
+
+class Departamento {
+  +id: UUID
+  +nombre: String
+  +sedeId: UUID
 }
 
 class Almacen {
   +id: UUID
   +codigo: String
   +nombre: String
-  +sede: String
+  +sedeId: UUID
   +direccion: String
 }
 
@@ -147,8 +179,11 @@ class RutaEntrega {
 CategoriaProducto "0..*" --> "0..1" CategoriaProducto : subcategoría
 Producto "0..*" --> "1" CategoriaProducto : pertenece a >
 Producto "0..*" --> "1" Proveedor : proveedor principal >
+Sede "1" -- "0..*" Almacen : aloja >
+Sede "1" -- "0..*" Departamento : agrupa >
 Almacen "1" -- "0..*" RutaEntrega : origina >
 @enduml
+
 
 
 
@@ -156,8 +191,8 @@ Almacen "1" -- "0..*" RutaEntrega : origina >
 
 ### 2.3 Módulo 3: Gestión de Compras
 
-```
-@startuml
+```plantuml
+@startuml gestion_compras
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam roundcorner 8
@@ -170,7 +205,8 @@ class RequisicionCompra {
   +fecha: DateTime
   +origen: String
   +estado: String
-  +departamento: String
+  +departamentoId: UUID
+  +sedeId: UUID
   +aprobar(usuarioId: UUID): void
   +rechazar(motivo: String): void
 }
@@ -202,6 +238,7 @@ class DetalleOrdenCompra {
 
 class RecepcionBienes {
   +id: UUID
+  +documentoOrigenId: UUID
   +folio: String
   +fechaRecepcion: DateTime
   +estadoCalidad: String
@@ -212,6 +249,7 @@ class RecepcionBienes {
 
 class DevolucionProveedor {
   +id: UUID
+  +documentoOrigenId: UUID
   +folio: String
   +fecha: DateTime
   +motivo: String
@@ -239,8 +277,29 @@ RequisicionCompra "1" *-- "1..*" DetalleRequisicion
 RequisicionCompra "1" --> "0..1" OrdenCompra : genera >
 OrdenCompra "1" *-- "1..*" DetalleOrdenCompra
 OrdenCompra "1" -- "0..*" RecepcionBienes : recibe >
+class DetalleRecepcion {
+  +id: UUID
+  +detalleOrdenCompraId: UUID
+  +cantidadRecibida: Integer
+  +cantidadAceptada: Integer
+  +cantidadRechazada: Integer
+  +precioVerificado: Decimal
+  +estadoCalidad: String
+}
+
+class DetalleDevolucion {
+  +id: UUID
+  +detalleRecepcionId: UUID
+  +cantidad: Integer
+  +monto: Decimal
+}
+
+RecepcionBienes "1" *-- "1..*" DetalleRecepcion
+DetalleOrdenCompra "1" -- "0..*" DetalleRecepcion
 RecepcionBienes "1" -- "0..*" DevolucionProveedor : origina >
-RecepcionBienes "1" --> "1" CuentaPorPagar : genera >
+DevolucionProveedor "1" *-- "1..*" DetalleDevolucion
+DetalleRecepcion "1" -- "0..*" DetalleDevolucion
+RecepcionBienes "1" --> "0..1" CuentaPorPagar : genera >
 @enduml
 
 
@@ -249,8 +308,8 @@ RecepcionBienes "1" --> "1" CuentaPorPagar : genera >
 
 ### 2.4 Módulo 4: Gestión de Inventario
 
-```
-@startuml
+```plantuml
+@startuml inventario
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam roundcorner 8
@@ -261,11 +320,22 @@ class StockAlmacen {
   +id: UUID
   +productoId: UUID
   +almacenId: UUID
-  +cantidadDisponible: Integer
+  +cantidadFisica: Integer
   +cantidadReservada: Integer
   +ultimaActualizacion: DateTime
   +consultarDisponible(): Integer
-  +actualizarStock(delta: Integer): void
+  +reservar(cantidad: Integer): void
+  +liberarReserva(cantidad: Integer): void
+  +confirmarSalida(cantidad: Integer): void
+}
+
+class ReservaInventario {
+  +id: UUID
+  +stockAlmacenId: UUID
+  +detalleOrdenVentaId: UUID
+  +cantidad: Integer
+  +estado: String
+  +fechaReserva: DateTime
 }
 
 class MovimientoInventario {
@@ -314,20 +384,19 @@ class ClasificacionABC {
   +recalcular(): void
 }
 
+StockAlmacen "1" -- "0..*" ReservaInventario : compromete >
 StockAlmacen "1" -- "0..*" MovimientoInventario : registra >
 ConteoCiclico "1" *-- "1..*" DetalleConteo
 ConteoCiclico "1" --> "0..*" MovimientoInventario : genera ajuste >
 StockAlmacen "1" -- "0..*" AlertaStock : dispara >
 @enduml
 
-
-
 ```
 
 ### 2.5 Módulo 5: Gestión de Ventas y Portal de Clientes
 
-```
-@startuml
+```plantuml
+@startuml gestion_ventas
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam roundcorner 8
@@ -383,6 +452,7 @@ class Remision {
 
 class Factura {
   +id: UUID
+  +documentoOrigenId: UUID
   +folioFiscal: String
   +fechaEmision: DateTime
   +subtotal: Decimal
@@ -394,6 +464,7 @@ class Factura {
 
 class PagoCliente {
   +id: UUID
+  +documentoOrigenId: UUID
   +fechaPago: DateTime
   +monto: Decimal
   +metodoPago: String
@@ -421,12 +492,13 @@ Remision "1" --> "0..1" EnvioTransportista : rastrea >
 
 
 
+
 ```
 
 ### 2.6 Módulo 6: Gestión Contable y Financiera
 
-```
-@startuml
+```plantuml
+@startuml gestion_contable_y_financiera
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam roundcorner 8
@@ -444,13 +516,20 @@ class CuentaContable {
   +obtenerSaldo(): Decimal
 }
 
+class DocumentoOrigen {
+  +id: UUID
+  +tipoDocumento: String
+  +folioExterno: String
+  +claveEvento: String
+  +fechaEvento: DateTime
+}
+
 class AsientoContable {
   +id: UUID
   +numeroPoliza: String
   +fecha: DateTime
   +concepto: String
-  +tipoOrigen: String
-  +documentoFuenteId: UUID
+  +documentoOrigenId: UUID
   +esAutomatico: Boolean
   +validarPartidaDoble(): Boolean
 }
@@ -465,9 +544,10 @@ class DetalleAsiento {
 
 class PresupuestoDepartamento {
   +id: UUID
-  +departamento: String
+  +departamentoId: UUID
   +periodo: String
   +montoAsignado: Decimal
+  +montoComprometido: Decimal
   +montoEjercido: Decimal
   +validarDisponibilidad(monto: Decimal): Boolean
 }
@@ -478,6 +558,7 @@ class ReporteFinanciero {
   +fechaFin: Date
   +generarBalancePrueba(): JSON
   +generarEstadoResultados(): JSON
+  +generarBalanceGeneral(): JSON
   +generarFlujoCaja(): JSON
 }
 
@@ -490,6 +571,7 @@ class ReporteFiscalSAT {
 }
 
 CuentaContable "0..*" --> "0..1" CuentaContable : cuenta padre
+DocumentoOrigen "1" -- "0..*" AsientoContable : origina >
 AsientoContable "1" *-- "2..*" DetalleAsiento
 DetalleAsiento "0..*" --> "1" CuentaContable : afecta >
 AsientoContable ..> ReporteFinanciero : alimenta >
@@ -498,12 +580,13 @@ AsientoContable ..> ReporteFiscalSAT : consolida >
 
 
 
+
 ```
 
 ### 2.7 Módulo 7: Gestión de Recursos Humanos (Simplificado)
 
-```
-@startuml
+```plantuml
+@startuml gestion_rrhh
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam roundcorner 8
@@ -514,10 +597,8 @@ class Empleado {
   +id: UUID
   +numeroEmpleado: String
   +nombreCompleto: String
-  +departamento: String
-  +puesto: String
-  +tipoContrato: String
-  +salarioBase: Decimal
+  +sedeId: UUID
+  +departamentoId: UUID
   +fechaIngreso: Date
   +diasVacacionesDisponibles: Integer
 }
@@ -543,13 +624,16 @@ class SolicitudVacaciones {
 
 class Nomina {
   +id: UUID
+  +documentoOrigenId: UUID
   +periodoInicio: Date
   +periodoFin: Date
   +fechaPago: Date
   +totalPercepciones: Decimal
   +totalDeducciones: Decimal
+  +estado: String
   +totalNeto: Decimal
   +calcularPeriodo(): void
+  +confirmar(): void
 }
 
 class DetalleNomina {
@@ -560,6 +644,17 @@ class DetalleNomina {
   +netoAPagar: Decimal
 }
 
+class HistorialLaboral {
+  +id: UUID
+  +puesto: String
+  +tipoContrato: String
+  +departamentoId: UUID
+  +salarioBase: Decimal
+  +fechaInicioVigencia: Date
+  +fechaFinVigencia: Date
+}
+
+Empleado "1" *-- "1..*" HistorialLaboral : historial >
 Empleado "1" -- "0..*" RegistroAsistencia : registra >
 Empleado "1" -- "0..*" SolicitudVacaciones : solicita >
 Nomina "1" *-- "1..*" DetalleNomina
@@ -568,12 +663,13 @@ Empleado "1" -- "0..*" DetalleNomina : percibe >
 
 
 
+
 ```
 
 ### 2.8 Módulo 8: Reportería e Inteligencia de Negocio
 
-```
-@startuml
+```plantuml
+@startuml reporteria_inteligencia_negocio
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam roundcorner 8
@@ -615,21 +711,18 @@ ServicioReporteriaBI ..> ExportadorDocumentos : delega
 
 
 
-```
-
-## 3. Diagrama Global Integrado (47 Clases Completas)
-
-Este diagrama agrupa los 8 paquetes del dominio con **todas las 47 clases completas** (con sus atributos y métodos) y sus relaciones internas e intermodulares:
 
 ```
+
+## 3. Diagrama Global Integrado (54 Clases Completas)
+
+Generado a partir de los ocho modelos individuales para mantener sus atributos y relaciones sincronizados.
+
+```plantuml
 @startuml
 skinparam classAttributeIconSize 0
-skinparam shadowing false
-skinparam roundcorner 8
 skinparam packageStyle folder
-
-title Vista Lógica Global - Todas las Clases del ERP TechSupply Solutions
-
+title Vista Lógica Global - TechSupply Solutions
 package "1. Seguridad" {
   class Usuario {
     +id: UUID
@@ -710,15 +803,30 @@ package "2. Gestión Maestra" {
     +direccionEntrega: String
     +limiteCredito: Decimal
     +saldoActual: Decimal
+    +creditoComprometido: Decimal
+    +consultarCreditoDisponible(): Decimal
     +diasCredito: Integer
     +tieneCreditoDisponible(monto: Decimal): Boolean
+  }
+
+  class Sede {
+    +id: UUID
+    +nombre: String
+    +tipo: String
+    +direccion: String
+  }
+
+  class Departamento {
+    +id: UUID
+    +nombre: String
+    +sedeId: UUID
   }
 
   class Almacen {
     +id: UUID
     +codigo: String
     +nombre: String
-    +sede: String
+    +sedeId: UUID
     +direccion: String
   }
 
@@ -738,7 +846,8 @@ package "3. Compras" {
     +fecha: DateTime
     +origen: String
     +estado: String
-    +departamento: String
+    +departamentoId: UUID
+    +sedeId: UUID
     +aprobar(usuarioId: UUID): void
     +rechazar(motivo: String): void
   }
@@ -770,6 +879,7 @@ package "3. Compras" {
 
   class RecepcionBienes {
     +id: UUID
+    +documentoOrigenId: UUID
     +folio: String
     +fechaRecepcion: DateTime
     +estadoCalidad: String
@@ -780,6 +890,7 @@ package "3. Compras" {
 
   class DevolucionProveedor {
     +id: UUID
+    +documentoOrigenId: UUID
     +folio: String
     +fecha: DateTime
     +motivo: String
@@ -802,6 +913,23 @@ package "3. Compras" {
     +precio: Decimal
     +fechaVigencia: Date
   }
+
+  class DetalleRecepcion {
+    +id: UUID
+    +detalleOrdenCompraId: UUID
+    +cantidadRecibida: Integer
+    +cantidadAceptada: Integer
+    +cantidadRechazada: Integer
+    +precioVerificado: Decimal
+    +estadoCalidad: String
+  }
+
+  class DetalleDevolucion {
+    +id: UUID
+    +detalleRecepcionId: UUID
+    +cantidad: Integer
+    +monto: Decimal
+  }
 }
 
 package "4. Inventario" {
@@ -809,11 +937,22 @@ package "4. Inventario" {
     +id: UUID
     +productoId: UUID
     +almacenId: UUID
-    +cantidadDisponible: Integer
+    +cantidadFisica: Integer
     +cantidadReservada: Integer
     +ultimaActualizacion: DateTime
     +consultarDisponible(): Integer
-    +actualizarStock(delta: Integer): void
+    +reservar(cantidad: Integer): void
+    +liberarReserva(cantidad: Integer): void
+    +confirmarSalida(cantidad: Integer): void
+  }
+
+  class ReservaInventario {
+    +id: UUID
+    +stockAlmacenId: UUID
+    +detalleOrdenVentaId: UUID
+    +cantidad: Integer
+    +estado: String
+    +fechaReserva: DateTime
   }
 
   class MovimientoInventario {
@@ -863,7 +1002,7 @@ package "4. Inventario" {
   }
 }
 
-package "5. Ventas y Portal" {
+package "5. Ventas" {
   class Cotizacion {
     +id: UUID
     +folio: String
@@ -913,6 +1052,7 @@ package "5. Ventas y Portal" {
 
   class Factura {
     +id: UUID
+    +documentoOrigenId: UUID
     +folioFiscal: String
     +fechaEmision: DateTime
     +subtotal: Decimal
@@ -924,6 +1064,7 @@ package "5. Ventas y Portal" {
 
   class PagoCliente {
     +id: UUID
+    +documentoOrigenId: UUID
     +fechaPago: DateTime
     +monto: Decimal
     +metodoPago: String
@@ -941,7 +1082,7 @@ package "5. Ventas y Portal" {
   }
 }
 
-package "6. Contabilidad y Finanzas" {
+package "6. Contabilidad" {
   class CuentaContable {
     +id: UUID
     +codigo: String
@@ -953,13 +1094,20 @@ package "6. Contabilidad y Finanzas" {
     +obtenerSaldo(): Decimal
   }
 
+  class DocumentoOrigen {
+    +id: UUID
+    +tipoDocumento: String
+    +folioExterno: String
+    +claveEvento: String
+    +fechaEvento: DateTime
+  }
+
   class AsientoContable {
     +id: UUID
     +numeroPoliza: String
     +fecha: DateTime
     +concepto: String
-    +tipoOrigen: String
-    +documentoFuenteId: UUID
+    +documentoOrigenId: UUID
     +esAutomatico: Boolean
     +validarPartidaDoble(): Boolean
   }
@@ -974,9 +1122,10 @@ package "6. Contabilidad y Finanzas" {
 
   class PresupuestoDepartamento {
     +id: UUID
-    +departamento: String
+    +departamentoId: UUID
     +periodo: String
     +montoAsignado: Decimal
+    +montoComprometido: Decimal
     +montoEjercido: Decimal
     +validarDisponibilidad(monto: Decimal): Boolean
   }
@@ -987,6 +1136,7 @@ package "6. Contabilidad y Finanzas" {
     +fechaFin: Date
     +generarBalancePrueba(): JSON
     +generarEstadoResultados(): JSON
+    +generarBalanceGeneral(): JSON
     +generarFlujoCaja(): JSON
   }
 
@@ -999,15 +1149,13 @@ package "6. Contabilidad y Finanzas" {
   }
 }
 
-package "7. Recursos Humanos" {
+package "7. RRHH" {
   class Empleado {
     +id: UUID
     +numeroEmpleado: String
     +nombreCompleto: String
-    +departamento: String
-    +puesto: String
-    +tipoContrato: String
-    +salarioBase: Decimal
+    +sedeId: UUID
+    +departamentoId: UUID
     +fechaIngreso: Date
     +diasVacacionesDisponibles: Integer
   }
@@ -1033,13 +1181,16 @@ package "7. Recursos Humanos" {
 
   class Nomina {
     +id: UUID
+    +documentoOrigenId: UUID
     +periodoInicio: Date
     +periodoFin: Date
     +fechaPago: Date
     +totalPercepciones: Decimal
     +totalDeducciones: Decimal
+    +estado: String
     +totalNeto: Decimal
     +calcularPeriodo(): void
+    +confirmar(): void
   }
 
   class DetalleNomina {
@@ -1048,6 +1199,16 @@ package "7. Recursos Humanos" {
     +sueldoBruto: Decimal
     +deducciones: Decimal
     +netoAPagar: Decimal
+  }
+
+  class HistorialLaboral {
+    +id: UUID
+    +puesto: String
+    +tipoContrato: String
+    +departamentoId: UUID
+    +salarioBase: Decimal
+    +fechaInicioVigencia: Date
+    +fechaFinVigencia: Date
   }
 }
 
@@ -1081,79 +1242,95 @@ package "8. Reportería BI" {
   }
 }
 
-' === Relaciones Internas ===
-Usuario "0..*" -- "1..*" Rol
-Rol "0..*" -- "1..*" Permiso
-Usuario "1" -- "0..*" BitacoraAuditoria
-
-CategoriaProducto "0..*" --> "0..1" CategoriaProducto
-Producto "0..*" --> "1" CategoriaProducto
-Producto "0..*" --> "1" Proveedor
-Almacen "1" -- "0..*" RutaEntrega
-
+Usuario "0..*" -- "1..*" Rol : posee >
+Rol "0..*" -- "1..*" Permiso : contiene >
+Usuario "0..1" -- "0..*" BitacoraAuditoria : genera >
+Usuario "0..1" -- "0..1" Empleado : autentica >
+Usuario "0..*" -- "0..1" Cliente : accede portal >
+CategoriaProducto "0..*" --> "0..1" CategoriaProducto : subcategoría
+Producto "0..*" --> "1" CategoriaProducto : pertenece a >
+Producto "0..*" --> "1" Proveedor : proveedor principal >
+Sede "1" -- "0..*" Almacen : aloja >
+Sede "1" -- "0..*" Departamento : agrupa >
+Almacen "1" -- "0..*" RutaEntrega : origina >
 RequisicionCompra "1" *-- "1..*" DetalleRequisicion
-RequisicionCompra "1" --> "0..1" OrdenCompra
+RequisicionCompra "1" --> "0..1" OrdenCompra : genera >
 OrdenCompra "1" *-- "1..*" DetalleOrdenCompra
-OrdenCompra "1" -- "0..*" RecepcionBienes
-RecepcionBienes "1" -- "0..*" DevolucionProveedor
-RecepcionBienes "1" --> "1" CuentaPorPagar
-Proveedor "1" -- "0..*" HistorialPrecioProveedor
-
-StockAlmacen "1" -- "0..*" MovimientoInventario
+OrdenCompra "1" -- "0..*" RecepcionBienes : recibe >
+RecepcionBienes "1" *-- "1..*" DetalleRecepcion
+DetalleOrdenCompra "1" -- "0..*" DetalleRecepcion
+RecepcionBienes "1" -- "0..*" DevolucionProveedor : origina >
+DevolucionProveedor "1" *-- "1..*" DetalleDevolucion
+DetalleRecepcion "1" -- "0..*" DetalleDevolucion
+RecepcionBienes "1" --> "0..1" CuentaPorPagar : genera >
+StockAlmacen "1" -- "0..*" ReservaInventario : compromete >
+StockAlmacen "1" -- "0..*" MovimientoInventario : registra >
 ConteoCiclico "1" *-- "1..*" DetalleConteo
-ConteoCiclico "1" --> "0..*" MovimientoInventario
-StockAlmacen "1" -- "0..*" AlertaStock
-
+ConteoCiclico "1" --> "0..*" MovimientoInventario : genera ajuste >
+StockAlmacen "1" -- "0..*" AlertaStock : dispara >
 Cotizacion "1" *-- "1..*" DetalleCotizacion
-Cotizacion "0..1" --> "0..1" OrdenVenta
+Cotizacion "0..1" --> "0..1" OrdenVenta : se convierte en >
 OrdenVenta "1" *-- "1..*" DetalleOrdenVenta
-OrdenVenta "1" --> "0..1" Remision
-OrdenVenta "1" --> "0..1" Factura
-Factura "1" -- "0..*" PagoCliente
-Remision "1" --> "0..1" EnvioTransportista
-
-CuentaContable "0..*" --> "0..1" CuentaContable
+OrdenVenta "1" --> "0..1" Remision : genera >
+OrdenVenta "1" --> "0..1" Factura : genera >
+Factura "1" -- "0..*" PagoCliente : recibe >
+Remision "1" --> "0..1" EnvioTransportista : rastrea >
+CuentaContable "0..*" --> "0..1" CuentaContable : cuenta padre
+DocumentoOrigen "1" -- "0..*" AsientoContable : origina >
 AsientoContable "1" *-- "2..*" DetalleAsiento
-DetalleAsiento "0..*" --> "1" CuentaContable
-AsientoContable ..> ReporteFinanciero
-AsientoContable ..> ReporteFiscalSAT
-
-Empleado "1" -- "0..*" RegistroAsistencia
-Empleado "1" -- "0..*" SolicitudVacaciones
+DetalleAsiento "0..*" --> "1" CuentaContable : afecta >
+AsientoContable ..> ReporteFinanciero : alimenta >
+AsientoContable ..> ReporteFiscalSAT : consolida >
+Empleado "1" *-- "1..*" HistorialLaboral : historial >
+Empleado "1" -- "0..*" RegistroAsistencia : registra >
+Empleado "1" -- "0..*" SolicitudVacaciones : solicita >
 Nomina "1" *-- "1..*" DetalleNomina
-Empleado "1" -- "0..*" DetalleNomina
-
-ServicioReporteriaBI ..> FiltroReporte
-ServicioReporteriaBI ..> DashboardKPI
-ServicioReporteriaBI ..> ExportadorDocumentos
-
-' === Relaciones Intermodulares ===
-OrdenCompra --> Proveedor
+Empleado "1" -- "0..*" DetalleNomina : percibe >
+ServicioReporteriaBI ..> FiltroReporte : usa
+ServicioReporteriaBI ..> DashboardKPI : construye
+ServicioReporteriaBI ..> ExportadorDocumentos : delega
+OrdenCompra "0..*" --> "1" Proveedor
+HistorialPrecioProveedor "0..*" --> "1" Proveedor
+HistorialPrecioProveedor "0..*" --> "1" Producto
+RequisicionCompra "0..*" --> "1" Departamento
+RequisicionCompra "0..*" --> "1" Sede
+PresupuestoDepartamento "0..*" --> "1" Departamento
+Empleado "0..*" --> "1" Departamento
+Empleado "0..*" --> "1" Sede
+HistorialLaboral "0..*" --> "1" Departamento
 RequisicionCompra ..> PresupuestoDepartamento : valida
-RecepcionBienes --> MovimientoInventario : suma stock
-CuentaPorPagar --> AsientoContable : póliza CxP
-StockAlmacen --> Producto
-StockAlmacen --> Almacen
+StockAlmacen "0..*" --> "1" Producto
+StockAlmacen "0..*" --> "1" Almacen
+ReservaInventario "0..*" --> "1" DetalleOrdenVenta
 ClasificacionABC --> Producto
-OrdenVenta --> Cliente
-OrdenVenta --> MovimientoInventario : descuenta stock
-Factura --> AsientoContable : póliza venta
-PagoCliente --> AsientoContable : póliza cobro
+OrdenVenta "0..*" --> "1" Cliente
 Remision --> RutaEntrega
-Nomina --> AsientoContable : póliza nómina
 ServicioReporteriaBI ..> OrdenVenta
 ServicioReporteriaBI ..> StockAlmacen
 ServicioReporteriaBI ..> AsientoContable
+RecepcionBienes "0..1" --> "0..1" DocumentoOrigen : origen contable
+DevolucionProveedor "0..1" --> "0..1" DocumentoOrigen : origen contable
+Factura "0..1" --> "0..1" DocumentoOrigen : origen contable
+PagoCliente "0..1" --> "0..1" DocumentoOrigen : origen contable
+MovimientoInventario "0..1" --> "0..1" DocumentoOrigen : origen contable
+Nomina "0..1" --> "0..1" DocumentoOrigen : origen contable
 @enduml
-
-
 ```
+
+### 3.1 Restricciones de integridad
+
+- SKU único; stock único por producto y almacén; 0 ≤ reservado ≤ físico. Disponible = físico − reservado; tránsito se deriva de cantidades pendientes de OC.
+- Crédito disponible = límite − saldo pendiente − crédito comprometido. Las reservas se vinculan a partidas de venta.
+- Cantidades recibidas = aceptadas + rechazadas al cerrar la inspección; no aceptar más que el pendiente ni devolver más que lo aceptado menos devoluciones previas. CxP solo para recepciones aceptadas.
+- DocumentoOrigen tiene claveEvento única; cada evento automático se vincula mediante FK al documento operativo correspondiente, en la misma transacción. Para ajustes se usa MovimientoInventario; los asientos manuales tienen origen de tipo MANUAL. Evitar duplicidad de pólizas mediante unicidad por evento y tipo de asiento.
+- Usuario de portal asociado a un cliente; varias cuentas por empresa permitidas. Usuario interno asociado a empleado cuando corresponda; verificar propiedad en servidor.
+- Importes Decimal se implementan con BigDecimal/NUMERIC. Historial laboral sin periodos superpuestos. Auditoría automática permite usuario nulo y registra origen del sistema sin secretos.
 
 ## 4. Diagramas de Paquetes (Organización Modular y Capas)
 
 ### 4.1 Paquetes por Capas Arquitectónicas
 
-```
+```plantuml
 @startuml
 skinparam shadowing false
 skinparam roundcorner 8
@@ -1168,9 +1345,10 @@ package "Capa de Presentación (React 18 + TS)" <<layer>> {
   package "UI.Reportes"
 }
 
-package "Capa de Servicios (API REST - FastAPI)" <<layer>> {
+package "Capa de Servicios (API REST - Spring Boot 3)" <<layer>> {
   package "API.AuthJWT"
-  package "API.RoutersModulos"
+  package "API.RestControllers"
+  package "API.SpringSecurity"
   package "API.OpenAPISwagger"
 }
 
@@ -1187,7 +1365,7 @@ package "Capa de Lógica de Negocio" <<layer>> {
 }
 
 package "Capa de Acceso a Datos (DAL)" <<layer>> {
-  package "DAL.Repositorios"
+  package "DAL.RepositoriosJPA"
   package "DAL.TransaccionesACID"
   package "DAL.CacheConsultas"
 }
@@ -1196,18 +1374,19 @@ package "Capa de Persistencia" <<layer>> {
   package "DB.PostgreSQL_Esquema3FN"
 }
 
-"Capa de Presentación (React 18 + TS)" ..> "Capa de Servicios (API REST - FastAPI)" : <<use>> HTTPS / JSON
-"Capa de Servicios (API REST - FastAPI)" ..> "Capa de Lógica de Negocio" : <<use>>
+"Capa de Presentación (React 18 + TS)" ..> "Capa de Servicios (API REST - Spring Boot 3)" : <<use>> HTTPS / JSON
+"Capa de Servicios (API REST - Spring Boot 3)" ..> "Capa de Lógica de Negocio" : <<use>>
 "Capa de Lógica de Negocio" ..> "Capa de Acceso a Datos (DAL)" : <<use>>
 "Capa de Acceso a Datos (DAL)" ..> "Capa de Persistencia" : <<access>> SQL
 @enduml
+
 
 ```
 
 ### 4.2 Dependencias entre Paquetes del Dominio
 
-```
-@startuml
+```plantuml
+@startuml paquetes_de_dominio
 left to right direction
 skinparam shadowing false
 skinparam roundcorner 8
@@ -1217,8 +1396,7 @@ title Diagrama de Paquetes - Dependencias entre Módulos del Dominio
 
 package "Seguridad" as P_SEG
 package "Gestión Maestra" as P_MAE
-package "Componentes Reutilizables
-(Búsqueda, Paginación, PDF, Auditoría)" as P_CORE
+package "Componentes Reutilizables\n(Búsqueda, Paginación, PDF, Auditoría)" as P_CORE
 package "Inventario" as P_INV
 package "Compras" as P_COM
 package "Ventas y Portal" as P_VEN
@@ -1226,34 +1404,36 @@ package "Recursos Humanos" as P_RHH
 package "Contabilidad y Finanzas" as P_CON
 package "Reportería BI" as P_REP
 
-P_COM ..> P_MAE : <<import>>
+P_COM ..> P_MAE : <<use>>
 P_COM ..> P_INV : <<use>>
 P_COM ..> P_CON : <<use>>
 P_COM ..> P_CORE : <<use>>
 
-P_INV ..> P_MAE : <<import>>
+P_INV ..> P_MAE : <<use>>
+P_INV ..> P_CON : <<use>>
 P_INV ..> P_CORE : <<use>>
 
-P_VEN ..> P_MAE : <<import>>
+P_VEN ..> P_MAE : <<use>>
 P_VEN ..> P_INV : <<use>>
 P_VEN ..> P_CON : <<use>>
 P_VEN ..> P_CORE : <<use>>
 
-P_RHH ..> P_MAE : <<import>>
+P_RHH ..> P_MAE : <<use>>
 P_RHH ..> P_CON : <<use>>
 P_RHH ..> P_CORE : <<use>>
 
 P_CON ..> P_CORE : <<use>>
 
-P_REP ..> P_COM : <<access>>
-P_REP ..> P_INV : <<access>>
-P_REP ..> P_VEN : <<access>>
-P_REP ..> P_CON : <<access>>
-P_REP ..> P_RHH : <<access>>
+P_REP ..> P_COM : <<use>>
+P_REP ..> P_INV : <<use>>
+P_REP ..> P_VEN : <<use>>
+P_REP ..> P_CON : <<use>>
+P_REP ..> P_RHH : <<use>>
 P_REP ..> P_CORE : <<use>>
 
 P_SEG ..> P_CORE : <<use>>
 @enduml
+
 
 ```
 
@@ -1261,8 +1441,8 @@ P_SEG ..> P_CORE : <<use>>
 
 Este diagrama muestra los **componentes lógicos del dominio** junto con sus **interfaces provistas y requeridas**, destacando los **componentes reutilizables** transversales exigidos en los objetivos técnicos del proyecto:
 
-```
-@startuml
+```plantuml
+@startuml componentes_de_dominio
 left to right direction
 skinparam shadowing false
 skinparam roundcorner 8
@@ -1313,6 +1493,7 @@ C_COM ..> I_INV : actualiza stock
 C_COM ..> I_CON : genera CxP / póliza
 
 C_INV ..> I_MAE : requiere SKU
+C_INV ..> I_CON : contabiliza ajustes valorizados
 C_INV ..> I_ALE : dispara alertas
 
 C_VEN ..> I_MAE : requiere cliente/precio
@@ -1343,5 +1524,6 @@ C_CON ..> I_AUD
 C_REP ..> I_PDF
 C_REP ..> I_BUS
 @enduml
+
 
 ```

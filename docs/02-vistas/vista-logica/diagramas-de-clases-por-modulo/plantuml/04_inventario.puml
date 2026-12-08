@@ -1,0 +1,81 @@
+@startuml inventario
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam roundcorner 8
+
+title Vista Lógica - Módulo 4: Gestión de Inventario
+
+class StockAlmacen {
+  +id: UUID
+  +productoId: UUID
+  +almacenId: UUID
+  +cantidadFisica: Integer
+  +cantidadReservada: Integer
+  +ultimaActualizacion: DateTime
+  +consultarDisponible(): Integer
+  +reservar(cantidad: Integer): void
+  +liberarReserva(cantidad: Integer): void
+  +confirmarSalida(cantidad: Integer): void
+}
+
+class ReservaInventario {
+  +id: UUID
+  +stockAlmacenId: UUID
+  +detalleOrdenVentaId: UUID
+  +cantidad: Integer
+  +estado: String
+  +fechaReserva: DateTime
+}
+
+class MovimientoInventario {
+  +id: UUID
+  +tipo: String
+  +cantidad: Integer
+  +motivo: String
+  +documentoOrigenId: UUID
+  +fechaMovimiento: DateTime
+  +usuarioId: UUID
+  +registrar(): void
+}
+
+class ConteoCiclico {
+  +id: UUID
+  +almacenId: UUID
+  +fechaProgramada: Date
+  +estado: String
+  +ejecutarConteo(): void
+  +cerrar(): void
+}
+
+class DetalleConteo {
+  +id: UUID
+  +productoId: UUID
+  +stockTeorico: Integer
+  +stockFisico: Integer
+  +diferencia: Integer
+}
+
+class AlertaStock {
+  +id: UUID
+  +productoId: UUID
+  +almacenId: UUID
+  +tipoAlerta: String
+  +fechaGeneracion: DateTime
+  +atendida: Boolean
+}
+
+class ClasificacionABC {
+  +id: UUID
+  +productoId: UUID
+  +categoriaABC: String
+  +valorConsumoAnual: Decimal
+  +indiceRotacion: Decimal
+  +recalcular(): void
+}
+
+StockAlmacen "1" -- "0..*" ReservaInventario : compromete >
+StockAlmacen "1" -- "0..*" MovimientoInventario : registra >
+ConteoCiclico "1" *-- "1..*" DetalleConteo
+ConteoCiclico "1" --> "0..*" MovimientoInventario : genera ajuste >
+StockAlmacen "1" -- "0..*" AlertaStock : dispara >
+@enduml

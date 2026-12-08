@@ -1,0 +1,65 @@
+@startuml seguridad-y-control-de-acceso
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam roundcorner 8
+
+title Vista Lógica - Módulo 1: Seguridad y Control de Acceso
+
+class Usuario {
+  +id: UUID
+  +username: String
+  +email: String
+  +passwordHash: String
+  +activo: Boolean
+  +ultimoAcceso: DateTime
+  +autenticar(password: String): TokenJWT
+  +cambiarPassword(nuevo: String): void
+}
+
+class Rol {
+  +id: UUID
+  +nombre: String
+  +descripcion: String
+  +asignarPermiso(permiso: Permiso): void
+}
+
+class Permiso {
+  +id: UUID
+  +modulo: String
+  +accion: String
+  +recurso: String
+}
+
+class BitacoraAuditoria {
+  +id: UUID
+  +entidad: String
+  +entidadId: UUID
+  +accion: String
+  +valorAnterior: JSON
+  +valorNuevo: JSON
+  +fechaHora: DateTime
+  +ipOrigen: String
+  +registrarCambio(): void
+}
+
+class Empleado <<Referencia M7>> {
+  +id: UUID
+  +numeroEmpleado: String
+  +nombreCompleto: String
+  +sedeId: UUID
+  +departamentoId: UUID
+}
+
+class Cliente <<Referencia M2>> {
+  +id: UUID
+  +rfc: String
+  +razonSocial: String
+  +email: String
+}
+
+Usuario "0..*" -- "1..*" Rol : posee >
+Rol "0..*" -- "1..*" Permiso : contiene >
+Usuario "0..1" -- "0..*" BitacoraAuditoria : genera >
+Usuario "0..1" -- "0..1" Empleado : autentica >
+Usuario "0..*" -- "0..1" Cliente : accede portal >
+@enduml

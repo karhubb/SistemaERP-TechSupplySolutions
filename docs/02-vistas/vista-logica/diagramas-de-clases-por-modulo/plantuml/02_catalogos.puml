@@ -1,0 +1,89 @@
+@startuml catalogos
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam roundcorner 8
+
+title Vista Lógica - Módulo 2: Gestión Maestra (Catálogos)
+
+class Producto {  
+  +id: UUID
+  +sku: String
+  +codigoBarras: String
+  +nombre: String
+  +precioCompraBase: Decimal
+  +precioVenta: Decimal
+  +margenGanancia: Decimal
+  +stockMinimo: Integer
+  +diasObsolescencia: Integer
+  +activo: Boolean
+  +calcularMargen(): Decimal
+}
+
+class CategoriaProducto {
+  +id: UUID
+  +nombre: String
+  +nivel: Integer
+  +categoriaPadreId: UUID
+}
+
+class Proveedor {
+  +id: UUID
+  +rfc: String
+  +razonSocial: String
+  +contacto: String
+  +telefono: String
+  +email: String
+  +calificacion: Decimal
+  +tiempoEntregaPromDias: Integer
+}
+
+class Cliente {
+  +id: UUID
+  +rfc: String
+  +razonSocial: String
+  +email: String
+  +direccionEntrega: String
+  +limiteCredito: Decimal
+  +saldoActual: Decimal
+  +creditoComprometido: Decimal
+  +consultarCreditoDisponible(): Decimal
+  +diasCredito: Integer
+  +tieneCreditoDisponible(monto: Decimal): Boolean
+}
+
+class Sede {
+  +id: UUID
+  +nombre: String
+  +tipo: String
+  +direccion: String
+}
+
+class Departamento {
+  +id: UUID
+  +nombre: String
+  +sedeId: UUID
+}
+
+class Almacen {
+  +id: UUID
+  +codigo: String
+  +nombre: String
+  +sedeId: UUID
+  +direccion: String
+}
+
+class RutaEntrega {
+  +id: UUID
+  +nombre: String
+  +zona: String
+  +tiempoEstimadoHrs: Integer
+  +activa: Boolean
+}
+
+CategoriaProducto "0..*" --> "0..1" CategoriaProducto : subcategoría
+Producto "0..*" --> "1" CategoriaProducto : pertenece a >
+Producto "0..*" --> "1" Proveedor : proveedor principal >
+Sede "1" -- "0..*" Almacen : aloja >
+Sede "1" -- "0..*" Departamento : agrupa >
+Almacen "1" -- "0..*" RutaEntrega : origina >
+@enduml

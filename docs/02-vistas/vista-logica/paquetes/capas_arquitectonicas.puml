@@ -1,0 +1,48 @@
+@startuml capas_arquitectonicas
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam packageStyle folder
+
+title Diagrama de Paquetes - Arquitectura en 5 Capas
+
+package "Capa de Presentación (React 18 + TS)" <<layer>> {
+  package "UI.Dashboards"
+  package "UI.FormulariosOperativos"
+  package "UI.PortalClientes"
+  package "UI.Reportes"
+}
+
+package "Capa de Servicios (API REST - Spring Boot 3)" <<layer>> {
+  package "API.AuthJWT"
+  package "API.RestControllers"
+  package "API.SpringSecurity"
+  package "API.OpenAPISwagger"
+}
+
+package "Capa de Lógica de Negocio" <<layer>> {
+  package "Dominio.Seguridad"
+  package "Dominio.Maestra"
+  package "Dominio.Compras"
+  package "Dominio.Inventario"
+  package "Dominio.Ventas"
+  package "Dominio.Contabilidad"
+  package "Dominio.RRHH"
+  package "Dominio.ReporteriaBI"
+  package "Core.ComponentesReutilizables" <<shared>>
+}
+
+package "Capa de Acceso a Datos (DAL)" <<layer>> {
+  package "DAL.RepositoriosJPA"
+  package "DAL.TransaccionesACID"
+  package "DAL.CacheConsultas"
+}
+
+package "Capa de Persistencia" <<layer>> {
+  package "DB.PostgreSQL_Esquema3FN"
+}
+
+"Capa de Presentación (React 18 + TS)" ..> "Capa de Servicios (API REST - Spring Boot 3)" : <<use>> HTTPS / JSON
+"Capa de Servicios (API REST - Spring Boot 3)" ..> "Capa de Lógica de Negocio" : <<use>>
+"Capa de Lógica de Negocio" ..> "Capa de Acceso a Datos (DAL)" : <<use>>
+"Capa de Acceso a Datos (DAL)" ..> "Capa de Persistencia" : <<access>> SQL
+@enduml

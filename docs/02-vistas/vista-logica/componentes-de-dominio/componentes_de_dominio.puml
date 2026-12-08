@@ -1,0 +1,82 @@
+@startuml componentes_de_dominio
+left to right direction
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam componentStyle uml2
+
+title Vista Lógica - Diagrama de Componentes de Dominio
+
+package "Componentes de Dominio (Núcleo ERP)" {
+  component "Seguridad y RBAC" as C_SEG
+  component "Gestión Maestra" as C_MAE
+  component "Motor de Compras" as C_COM
+  component "Control de Inventario" as C_INV
+  component "Ventas y Portal Web" as C_VEN
+  component "Motor Contable y Fiscal" as C_CON
+  component "Gestión de RRHH" as C_RHH
+  component "Reportería y BI" as C_REP
+}
+
+package "Componentes Reutilizables (Transversales)" {
+  component "Buscador y Paginador Genérico" as R_BUS
+  component "Generador de Reportes PDF" as R_PDF
+  component "Auditoría de Cambios" as R_AUD
+  component "Motor de Alertas y Eventos" as R_ALE
+}
+
+interface "IAuthRBAC" as I_SEG
+interface "ICatalogosMaestros" as I_MAE
+interface "IControlStock" as I_INV
+interface "IAsientosContables" as I_CON
+interface "IBusquedaPaginada" as I_BUS
+interface "IExportadorPDF" as I_PDF
+interface "IBitacoraAuditoria" as I_AUD
+interface "INotificadorAlertas" as I_ALE
+
+' Interfaces provistas
+C_SEG -up- I_SEG
+C_MAE -up- I_MAE
+C_INV -up- I_INV
+C_CON -up- I_CON
+R_BUS -up- I_BUS
+R_PDF -up- I_PDF
+R_AUD -up- I_AUD
+R_ALE -up- I_ALE
+
+' Dependencias entre componentes de dominio
+C_COM ..> I_MAE : requiere
+C_COM ..> I_INV : actualiza stock
+C_COM ..> I_CON : genera CxP / póliza
+
+C_INV ..> I_MAE : requiere SKU
+C_INV ..> I_CON : contabiliza ajustes valorizados
+C_INV ..> I_ALE : dispara alertas
+
+C_VEN ..> I_MAE : requiere cliente/precio
+C_VEN ..> I_INV : valida/descuenta stock
+C_VEN ..> I_CON : genera factura / póliza
+
+C_RHH ..> I_MAE : requiere empleado
+C_RHH ..> I_CON : póliza de nómina
+
+C_REP ..> I_INV : lee ABC/rotación
+C_REP ..> I_CON : lee estados financieros
+
+' Uso de componentes reutilizables
+C_COM ..> I_BUS
+C_COM ..> I_PDF
+C_COM ..> I_AUD
+
+C_VEN ..> I_BUS
+C_VEN ..> I_PDF
+C_VEN ..> I_AUD
+
+C_INV ..> I_BUS
+C_INV ..> I_AUD
+
+C_CON ..> I_PDF
+C_CON ..> I_AUD
+
+C_REP ..> I_PDF
+C_REP ..> I_BUS
+@enduml

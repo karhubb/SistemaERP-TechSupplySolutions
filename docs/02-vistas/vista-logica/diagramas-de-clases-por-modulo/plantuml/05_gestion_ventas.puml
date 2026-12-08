@@ -1,0 +1,93 @@
+@startuml gestion_ventas
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam roundcorner 8
+
+title Vista Lógica - Módulo 5: Gestión de Ventas y Pedidos
+
+class Cotizacion {
+  +id: UUID
+  +folio: String
+  +fecha: DateTime
+  +vigencia: Date
+  +total: Decimal
+  +estado: String
+  +convertirAOrden(): OrdenVenta
+}
+
+class DetalleCotizacion {
+  +id: UUID
+  +productoId: UUID
+  +cantidad: Integer
+  +precioUnitario: Decimal
+  +descuento: Decimal
+}
+
+class OrdenVenta {
+  +id: UUID
+  +folio: String
+  +canal: String
+  +fecha: DateTime
+  +subtotal: Decimal
+  +impuestosIVA: Decimal
+  +descuentoTotal: Decimal
+  +comisionVendedor: Decimal
+  +total: Decimal
+  +estado: String
+  +confirmar(): void
+  +calcularTotales(): void
+}
+
+class DetalleOrdenVenta {
+  +id: UUID
+  +productoId: UUID
+  +cantidad: Integer
+  +precioUnitario: Decimal
+}
+
+class Remision {
+  +id: UUID
+  +folio: String
+  +fechaDespacho: DateTime
+  +generarPDF(): Bytes
+}
+
+class Factura {
+  +id: UUID
+  +documentoOrigenId: UUID
+  +folioFiscal: String
+  +fechaEmision: DateTime
+  +subtotal: Decimal
+  +iva: Decimal
+  +total: Decimal
+  +estadoPago: String
+  +generarPDF(): Bytes
+}
+
+class PagoCliente {
+  +id: UUID
+  +documentoOrigenId: UUID
+  +fechaPago: DateTime
+  +monto: Decimal
+  +metodoPago: String
+  +referencia: String
+  +aplicarAFactura(): void
+}
+
+class EnvioTransportista {
+  +id: UUID
+  +numeroGuia: String
+  +transportista: String
+  +estatus: String
+  +ultimaActualizacion: DateTime
+  +consultarEstatusExterno(): String
+}
+
+Cotizacion "1" *-- "1..*" DetalleCotizacion
+Cotizacion "0..1" --> "0..1" OrdenVenta : se convierte en >
+OrdenVenta "1" *-- "1..*" DetalleOrdenVenta
+OrdenVenta "1" --> "0..1" Remision : genera >
+OrdenVenta "1" --> "0..1" Factura : genera >
+Factura "1" -- "0..*" PagoCliente : recibe >
+Remision "1" --> "0..1" EnvioTransportista : rastrea >
+@enduml
