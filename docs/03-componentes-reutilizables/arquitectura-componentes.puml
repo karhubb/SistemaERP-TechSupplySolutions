@@ -1,0 +1,77 @@
+@startuml dependencias-transversales
+left to right direction
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam componentStyle uml2
+
+title Fase 2 - Arquitectura de los 7 Componentes Reutilizables
+
+package "Módulos de Dominio (service/)" {
+  [M1 Seguridad] as M1
+  [M2 Maestra] as M2
+  [M3 Compras] as M3
+  [M4 Inventario] as M4
+  [M5 Ventas & Portal] as M5
+  [M6 Contabilidad] as M6
+  [M7 RRHH] as M7
+  [M8 Reportería BI] as M8
+}
+
+package "Core Reutilizable (security/ & core/)" {
+  component "C-01 · Autenticación\n(JWT, BCrypt, RBAC)" as C01
+  component "C-02 · Búsqueda Avanzada\n(Specification, Pageable)" as C02
+  component "C-03 · Reportería\n(JasperReports PDF / CSV)" as C03
+  component "C-04 · Auditoría\n(Bitácora Inmutable JSONB)" as C04
+  component "C-05 · Notificaciones\n(Outbox: In-App, Email, SMS stub)" as C05
+  component "C-06 · Validación\n(Reglas Centralizadas)" as C06
+  component "C-07 · CRUD Genérico\n(Servicios y utilidades CRUD)" as C07
+}
+
+M1 --> C01
+M1 --> C04
+M2 --> C07
+M2 --> C02
+M3 --> C02
+M3 --> C03
+M3 --> C04
+M3 --> C05
+M3 --> C06
+M4 --> C02
+M4 --> C03
+M4 --> C04
+M4 --> C05
+M4 --> C06
+M5 --> C02
+M5 --> C03
+M5 --> C04
+M5 --> C05
+M5 --> C06
+M6 --> C07
+M6 --> C02
+M6 --> C03
+M6 --> C04
+M6 --> C06
+M7 --> C07
+M7 --> C04
+M7 --> C03
+M7 --> C05
+M7 --> C06
+M8 --> C02
+M8 --> C03
+
+M1 --> C02
+M1 --> C06
+M1 --> C07
+M2 --> C04
+M2 --> C06
+M7 --> C02
+
+C07 ..> C02 : búsqueda autorizada
+C07 ..> C06 : valida antes de guardar
+C07 ..> C04 : registra cambios
+C01 ..> C04 : registra eventos de seguridad
+note right of C01
+  Spring Security protege las peticiones
+  de los ocho módulos.
+end note
+@enduml
